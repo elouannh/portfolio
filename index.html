@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(62px, 7vw, 96px) 0 clamp(58px, 6vw, 88px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, 430px);
+      gap: clamp(34px, 5vw, 76px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+    
+      top: 42px;
+      bottom: 42px;
+    
+      left: 48%;
+      right: calc((50vw - 50%) * -1);
+    
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+    
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: 1%;
+      bottom: 12%;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(47,47,47,.18) 2px, transparent 3px);
+      background-size: 22px 22px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .hero-content {
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    
+      padding: 6px 12px;
+    
+      border-radius: 999px;
+    
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+    
+      font-size: .72rem;
+      font-weight: 900;
+    
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    
+      color: #353535;
+    
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(3.4rem, 6.1vw, 6.4rem);
+      line-height: .9;
+      letter-spacing: -.06em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      color: #111;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.25vw, 1.18rem);
+      color: #3e3e3e;
+      max-width: 680px;
+      margin-bottom: 30px;
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 620px;
+      margin: 28px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 900;
+      transition: .2s ease;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-media {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-media::before {
+      content: "";
+      position: absolute;
+      inset: -22px 28px 28px -22px;
+      border-radius: 32px;
+      background: #3a3a3a;
+      opacity: .10;
+      z-index: -1;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 430px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .portrait {
+      width: 100%;
+      aspect-ratio: 1 / 1.04;
+      object-fit: cover;
+      object-position: center 18%;
+      border-radius: 23px;
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.35rem, 2vw, 1.8rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    
+    section {
+      scroll-margin-top: 110px;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(2.2rem, 4vw, 4.2rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    
+    .profile-side {
+      display: grid;
+      gap: 20px;
+    }
+    
+    .mini-panel {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+    
+    .mini-panel:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    
+    .mini-panel h4 {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    
+    .mini-panel strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: #151515;
+    }
+    
+    .mini-panel p {
+      margin: 0;
+      font-size: .95rem;
+      line-height: 1.55;
+      color: #4a4a4a;
+    }
+    
+    @media (max-width: 900px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .formation-grid {
+      display: grid;
+      gap: 24px;
+    }
+    
+    .formation-main {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 28px;
+      padding: 34px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .formation-year {
+      font-size: .82rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+    
+    .formation-content h3 {
+      font-size: 2.2rem;
+      line-height: .95;
+      margin-bottom: 18px;
+      letter-spacing: -.05em;
+      color: #151515;
+    }
+    
+    .formation-content p {
+      margin-bottom: 18px;
+      max-width: 900px;
+    }
+    
+    .formation-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 20px;
+    }
+    
+    .formation-card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+    
+    .formation-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    
+    .formation-card strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: #151515;
+    }
+    
+    .formation-card p {
+      margin: 0;
+      color: #4a4a4a;
+      line-height: 1.6;
+    }
+    
+    @media (max-width: 900px) {
+    
+      .formation-main {
+        grid-template-columns: 1fr;
+        padding: 26px;
+      }
+    
+      .formation-cards {
+        grid-template-columns: 1fr;
+      }
+    
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h3,
+    .card h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    .panel p,
+    .card p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .competences {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .competences .card:nth-child(2),
+    .competences .card:nth-child(4) {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .competences .card:nth-child(2) h3,
+    .competences .card:nth-child(4) h3 {
+      color: #fff;
+    }
+
+    .competences .card:nth-child(2) p,
+    .competences .card:nth-child(4) p {
+      color: rgba(255,255,255,.78);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin: 2rem 0;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      padding: .75rem 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s ease;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-size: .78rem;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--dark);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .projects-grid {
+      align-items: stretch;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    
+      min-height: unset;
+      height: 100%;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+    }
+
+    .project-card.hidden {
+      display: none;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .card a {
+      color: var(--text);
+      font-weight: 900;
+      text-decoration: none;
+    
+      display: inline-flex;
+      align-items: center;
+    
+      margin-top: 14px;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+    
+    .capacities-bento {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr .7fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    
+    .capacity-big {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .capacity-big h3 {
+      font-size: 2.2rem;
+      line-height: .95;
+      letter-spacing: -.05em;
+      margin-bottom: 18px;
+    }
+    
+    .capacity-column {
+      display: grid;
+      gap: 20px;
+    }
+    
+    .capacity-small {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+    
+    .capacity-small:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    
+    .capacity-small strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #151515;
+    }
+    
+    .capacity-small p {
+      margin: 0;
+      line-height: 1.55;
+    }
+    
+    @media (max-width: 1000px) {
+    
+      .capacities-bento {
+        grid-template-columns: 1fr;
+      }
+    
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+    
+
+    @media (max-width: 1120px) {
+      h1 {
+        font-size: clamp(3rem, 5.4vw, 5.2rem);
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .competences {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1200px) {
+      .site-header {
+        margin-top: 12px;
+        padding: 10px 16px;
+      }
+    
+      main {
+        width: calc(100% - 44px);
+      }
+    
+      .hero {
+        min-height: calc(100vh - 110px);
+        padding: 24px 0 28px;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 28px;
+        align-items: center;
+      }
+    
+      h1 {
+        font-size: clamp(3rem, 5vw, 4rem);
+        line-height: .9;
+        margin-bottom: 16px;
+      }
+    
+      .hero-kicker {
+        margin-bottom: 14px;
+      }
+    
+      .lead {
+        font-size: .88rem;
+        line-height: 1.45;
+        margin-bottom: 16px;
+        max-width: 620px;
+      }
+    
+      .btn {
+        padding: 10px 14px;
+        font-size: .85rem;
+      }
+    
+      .hero-mini {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+      }
+    
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.25;
+      }
+    
+     .hero-card {
+        max-width: 280px;
+        padding: 12px;
+      }
+      
+      .portrait {
+        aspect-ratio: 1 / .8;
+      }
+    
+      .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-top: 8px;
+      }
+    
+      .stat {
+        padding: 8px 4px;
+        border-radius: 12px;
+      }
+    
+      .stat strong {
+        font-size: 1.05rem;
+      }
+    
+      .stat span {
+        font-size: .55rem;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main {
+        width: calc(100% - 24px);
+      }
+
+      .hero {
+        padding: 44px 0 54px;
+        gap: 28px;
+      }
+
+      .hero::before {
+        display: none;
+      }
+
+      h1 {
+        font-size: clamp(2.75rem, 14vw, 4.6rem);
+        letter-spacing: -.045em;
+      }
+
+      .hero-kicker {
+        align-items: flex-start;
+      }
+
+      .hero-line {
+        display: none;
+      }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .lead {
+        font-size: 1rem;
+      }
+
+      .hero-mini {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 54px 0;
+      }
+
+      .section-head {
+        gap: 18px;
+      }
+
+      .grid,
+      .competences {
+        grid-template-columns: 1fr;
+      }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .filters {
+        gap: .5rem;
+      }
+
+      .filter-btn {
+        flex: 1 1 auto;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact {
+        align-items: center;
+      }
+    }
+    
+    
+    @media (max-height: 850px) and (min-width: 761px) {
+      .site-header {
+        margin-top: 10px;
+        padding: 8px 16px;
+      }
+    
+      main {
+        width: min(1180px, calc(100% - 48px));
+      }
+    
+      .hero {
+        min-height: calc(100svh - 92px);
+        padding: 18px 0 22px;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 34px;
+        align-items: center;
+      }
+    
+      .hero::before {
+        top: 18px;
+        bottom: 18px;
+      }
+    
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+    
+      .eyebrow {
+        margin-bottom: 8px;
+        font-size: .62rem;
+        padding: 5px 10px;
+      }
+    
+      h1 {
+        font-size: clamp(3.2rem, 5vw, 4.4rem);
+        margin-bottom: 14px;
+      }
+    
+      .lead {
+        font-size: .9rem;
+        line-height: 1.45;
+        margin-bottom: 14px;
+        max-width: 660px;
+      }
+    
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+    
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+    
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+    
+      .hero-card {
+        max-width: 360px;
+        padding: 12px;
+        border-radius: 24px;
+      }
+    
+      .portrait {
+        height: 300px;
+        aspect-ratio: auto;
+        object-fit: cover;
+        object-position: center 12%;
+      }
+    
+      .stats {
+        margin-top: 8px;
+        gap: 6px;
+      }
+    
+      .stat {
+        padding: 7px 4px;
+      }
+    
+      .stat strong {
+        font-size: 1.05rem;
+      }
+    
+      .stat span {
+        font-size: .55rem;
+      }
+    }
+    
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="#profil">Profil</a>
+      <a href="#formation">Formation</a>
+      <a href="#competences">Compétences</a>
+      <a href="#projets">Projets</a>
+      <a href="#capacites">Capacités</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <div class="hero-kicker">
+          <div class="eyebrow">Portfolio · BUT Science des Données</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Elouann</span>
+          <span>HENRY</span>
+        </h1>
+
+        <p class="lead">
+          Étudiant en BUT Science des Données, Elouann présente ici ses projets autour du traitement,
+          de l’analyse, de la valorisation et de la modélisation des données. Chaque réalisation met
+          en avant une démarche claire, des outils maîtrisés et des résultats exploitables.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#projets">Explorer les projets</a>
+          <a class="btn" href="#competences">Voir les compétences</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Data</strong>
+            Traitement, analyse et structuration.
+          </div>
+          <div class="mini-item">
+            <strong>Outils</strong>
+            R, SQL, Excel, QGIS, SAS.
+          </div>
+          <div class="mini-item">
+            <strong>Objectif</strong>
+            Présenter des projets lisibles pour un recruteur.
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <aside class="hero-card">
+          <img class="portrait" src="assets/img/portrait_elouann_focus.jpeg" alt="Portrait d'Elouann Henry">
+
+          <div class="stats">
+            <div class="stat">
+              <strong>11</strong>
+              <span>projets</span>
+            </div>
+            <div class="stat">
+              <strong>4</strong>
+              <span>compétences</span>
+            </div>
+            <div class="stat">
+              <strong>1</strong>
+              <span>stage INRAE</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="profil" class="section">
+      <div class="section-head">
+        <h2>Profil</h2>
+        <p>
+          Une présentation personnelle pour comprendre mon parcours,
+          mes expériences et les centres d’intérêt qui influencent
+          ma manière de travailler.
+        </p>
+      </div>
+    
+      <div class="profile-layout">
+    
+        <article class="panel">
+          <div class="eyebrow">Biographie</div>
+    
+          <h3>Un parcours construit autour du sport et de l’adaptation</h3>
+    
+          <p>
+            Né au Mans en 2005, j’ai grandi dans un environnement où le sport
+            a toujours occupé une place importante. J’ai pratiqué plusieurs disciplines
+            comme le tennis, l’escalade, l’athlétisme et surtout le handball,
+            un sport qui m’a transmis le goût du collectif, de l’effort
+            et de la progression.
+          </p>
+    
+          <p>
+            Mon parcours personnel m’a aussi amené à vivre une année au Mexique
+            avant de poursuivre ma scolarité à Avignon. Ces expériences m’ont permis
+            de développer autonomie, ouverture culturelle et capacité d’adaptation.
+          </p>
+    
+          <p>
+            Aujourd’hui, j’applique cette même logique dans mes projets :
+            comprendre, structurer et résoudre des problématiques de manière claire
+            et méthodique.
+          </p>
+        </article>
+    
+        <div class="profile-side">
+    
+          <article class="mini-panel">
+            <h4>Sport</h4>
+            <strong>Handball & décathlon</strong>
+            <p>
+              Le sport m’a appris discipline, esprit d’équipe et persévérance.
+            </p>
+          </article>
+    
+          <article class="mini-panel">
+            <h4>Voyages</h4>
+            <strong>Mexique, Japon, Finlande…</strong>
+            <p>
+              Découvrir d’autres cultures m’a apporté curiosité et ouverture.
+            </p>
+          </article>
+    
+          <article class="mini-panel">
+            <h4>Approche</h4>
+            <strong>Analyse & progression</strong>
+            <p>
+              J’aime comprendre les systèmes, structurer l’information
+              et améliorer progressivement les résultats.
+            </p>
+          </article>
+    
+        </div>
+      </div>
+    </section>
+    
+    <section id="formation" class="section">
+      <div class="section-head">
+        <h2>Formation</h2>
+        <p>
+          Une formation construite autour de l’analyse de données,
+          de la statistique et de la résolution de problématiques concrètes
+          à travers des projets appliqués.
+        </p>
+      </div>
+    
+      <div class="formation-grid">
+    
+        <article class="formation-main">
+          <div class="formation-year">
+            2023 — Aujourd’hui
+          </div>
+    
+          <div class="formation-content">
+    
+            <div class="eyebrow">BUT Science des Données</div>
+    
+            <h3>Université d’Avignon</h3>
+    
+            <p>
+              J’ai choisi le BUT Science des Données car je recherchais une formation
+              mêlant réflexion analytique, statistiques et informatique,
+              avec une forte dimension concrète.
+            </p>
+    
+            <p>
+              La formation permet d’apprendre à collecter, structurer,
+              analyser et valoriser des données dans des contextes variés.
+              Les enseignements combinent statistiques, programmation,
+              bases de données, visualisation et communication des résultats.
+            </p>
+    
+            <p>
+              Les projets réalisés durant la formation m’ont permis
+              de travailler sur des problématiques réelles :
+              analyse environnementale, séries temporelles,
+              sondages statistiques, visualisation de données
+              ou encore classification et modélisation.
+            </p>
+    
+            <p>
+              Cette approche par projet m’a appris à construire
+              une démarche complète : comprendre les données,
+              choisir les méthodes adaptées,
+              interpréter les résultats et les présenter clairement.
+            </p>
+    
+            <div class="chips">
+              <span class="chip">Statistique</span>
+              <span class="chip">R</span>
+              <span class="chip">SQL</span>
+              <span class="chip">Visualisation</span>
+              <span class="chip">Modélisation</span>
+              <span class="chip">Analyse de données</span>
+            </div>
+    
+          </div>
+        </article>
+    
+        <div class="formation-cards">
+    
+          <article class="formation-card">
+            <strong>Analyser</strong>
+    
+            <p>
+              Explorer des jeux de données,
+              identifier des tendances
+              et interpréter les résultats statistiques.
+            </p>
+          </article>
+    
+          <article class="formation-card">
+            <strong>Programmer</strong>
+    
+            <p>
+              Utiliser des outils adaptés comme R,
+              SQL ou Excel pour automatiser
+              et structurer les traitements.
+            </p>
+          </article>
+    
+          <article class="formation-card">
+            <strong>Communiquer</strong>
+    
+            <p>
+              Présenter des résultats
+              de manière claire et visuelle
+              grâce aux graphiques,
+              rapports et tableaux de bord.
+            </p>
+          </article>
+    
+        </div>
+    
+      </div>
+    </section>
+
+    <section id="competences" class="section">
+      <div class="section-head">
+        <h2>Compétences</h2>
+        <p>
+          Les projets sont organisés autour des quatre compétences du BUT Science des Données,
+          afin de montrer une progression cohérente entre technique, analyse et communication.
+        </p>
+      </div>
+    
+      <div class="grid competences">
+        <article class="card">
+          <div class="eyebrow">Compétence</div>
+          <h3>Traiter</h3>
+          <p>Extraire, structurer, nettoyer et préparer des données pour les rendre exploitables.</p>
+        </article>
+    
+        <article class="card">
+          <div class="eyebrow">Compétence</div>
+          <h3>Analyser</h3>
+          <p>Explorer, visualiser, modéliser et interpréter des données avec une démarche statistique.</p>
+        </article>
+    
+        <article class="card">
+          <div class="eyebrow">Compétence</div>
+          <h3>Valoriser</h3>
+          <p>Transformer les résultats en supports clairs : rapports, visualisations et présentations.</p>
+        </article>
+    
+        <article class="card">
+          <div class="eyebrow">Compétence</div>
+          <h3>Modéliser</h3>
+          <p>Utiliser des méthodes statistiques pour estimer, prévoir ou classifier.</p>
+        </article>
+      </div>
+    </section>
+    
+    <section id="projets" class="section">
+      <div class="section-head">
+        <h2>Projets</h2>
+        <p>
+          Une sélection de réalisations concrètes : bases de données, analyses statistiques,
+          datavisualisation, machine learning, séries temporelles et enquête.
+        </p>
+      </div>
+    
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">Tous</button>
+        <button class="filter-btn" data-filter="traiter">Traiter</button>
+        <button class="filter-btn" data-filter="analyser">Analyser</button>
+        <button class="filter-btn" data-filter="valoriser">Valoriser</button>
+        <button class="filter-btn" data-filter="modeliser">Modéliser</button>
+      </div>
+    
+      <div class="grid projects-grid">
+    
+        <!--<article class="card project-card" data-category="traiter">
+          <div class="eyebrow">Traiter</div>
+          <h3>Consommation électrique : extraction SQL & analyse Excel</h3>
+          <p>
+            Extraction de données de consommation électrique, calcul d’indicateurs et synthèse dans Excel.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">SQL</span>
+            <span class="chip">Excel</span>
+            <span class="chip">TCD</span>
+            <span class="chip">Nettoyage</span>
+          </div>
+    
+          <a href="projects/excel-sql-electricite.html">
+            Voir la page projet →
+          </a>
+        </article>-->
+    
+        <article class="card project-card" data-category="traiter">
+          <div class="eyebrow">Traiter</div>
+          <h3>Base de données vétérinaire : modélisation relationnelle</h3>
+          <p>
+            Découpage d’un fichier Excel en tables relationnelles, création du schéma et chargement SQL.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">SQL</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">RMarkdown</span>
+          </div>
+    
+          <a href="projects/base-donnees-veterinaire.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="traiter">
+          <div class="eyebrow">Traiter</div>
+          <h3>Données écologiques INRAE : microhabitats d’abeilles sauvages</h3>
+          <p>
+            Organisation d’un jeu de données écologique et création de matrices spatiales.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Stage</span>
+            <span class="chip">R</span>
+            <span class="chip">QGIS</span>
+          </div>
+    
+          <a href="projects/donnees-ecologiques-inrae.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <!--<article class="card project-card" data-category="analyser">
+          <div class="eyebrow">Analyser</div>
+          <h3>Marché immobilier : analyse graphique avec R</h3>
+          <p>
+            Nettoyage et analyse d’une base de logements pour comparer Rennes et Toulouse.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">R</span>
+            <span class="chip">Visualisation</span>
+            <span class="chip">Data cleaning</span>
+          </div>
+    
+          <a href="projects/analyse-logements-r.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="analyser">
+          <div class="eyebrow">Analyser</div>
+          <h3>Estimation par échantillonnage : simulations statistiques</h3>
+          <p>
+            Simulations autour de la loi des grands nombres,
+            des intervalles de confiance et des lois discrètes.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">R</span>
+            <span class="chip">Probabilités</span>
+            <span class="chip">Simulation</span>
+          </div>
+    
+          <a href="projects/echantillonnage-proba.html">
+            Voir la page projet →
+          </a>
+        </article>-->
+
+    
+        <article class="card project-card" data-category="analyser">
+          <div class="eyebrow">Analyser</div>
+          <h3>Série temporelle NO₂ : description, modélisation et prévision</h3>
+          <p>
+            Analyse d’une série temporelle : tendance,
+            saisonnalité, correction CVS, ARMA et prévision.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">R</span>
+            <span class="chip">ARMA</span>
+            <span class="chip">Prévision</span>
+          </div>
+    
+          <a href="projects/series-temporelles-no2.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="analyser">
+          <div class="eyebrow">Analyser</div>
+          <h3>Datamining Forza Horizon : classification de véhicules</h3>
+          <p>
+            Prétraitement et comparaison de modèles pour prédire une classe de performance.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Machine learning</span>
+            <span class="chip">KNN</span>
+            <span class="chip">Random Forest</span>
+          </div>
+    
+          <a href="projects/datamining-forza.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="valoriser">
+          <div class="eyebrow">Valoriser</div>
+          <h3>Enquête universitaire : concevoir une démarche d’étude</h3>
+          <p>
+            Conception d’une enquête autour de la perception des discriminations en milieu universitaire.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Enquête</span>
+            <span class="chip">Questionnaire</span>
+            <span class="chip">Sciences sociales</span>
+          </div>
+    
+          <a href="projects/enquete-discriminations.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="valoriser">
+          <div class="eyebrow">Valoriser</div>
+          <h3>Concours datavisualisation : tendances météo long terme</h3>
+          <p>
+            Analyse et valorisation de données Météo France sur plusieurs décennies.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Dataviz</span>
+            <span class="chip">R</span>
+            <span class="chip">RMarkdown</span>
+          </div>
+    
+          <a href="projects/dataviz-meteo-france.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="valoriser">
+          <div class="eyebrow">Valoriser</div>
+          <h3>Exploration multivariée Forza : ACP, AFC et classification</h3>
+          <p>
+            Analyse multivariée pour identifier des profils types de véhicules.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">R</span>
+            <span class="chip">SAS</span>
+            <span class="chip">ACP</span>
+            <span class="chip">AFC</span>
+          </div>
+    
+          <a href="projects/exploration-forza-r-sas.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+        <article class="card project-card" data-category="modeliser">
+          <div class="eyebrow">Modéliser</div>
+          <h3>Sondage immobilier : estimation et redressement</h3>
+          <p>
+            Estimation du ratio entre prix estimé et prix de vente réel
+            avec pondération et redressement.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Sondage</span>
+            <span class="chip">Pondération</span>
+            <span class="chip">Redressement</span>
+          </div>
+    
+          <a href="projects/sondage-immobilier.html">
+            Voir la page projet →
+          </a>
+        </article>
+        
+        <article class="card project-card" data-category="modeliser">
+          <div class="eyebrow">Modéliser</div>
+        
+          <h3>Reconnaissance d’images géométriques</h3>
+        
+          <p>
+            Classification de formes géométriques à partir de matrices
+            de pixels avec des méthodes statistiques et de machine learning.
+          </p>
+        
+          <div class="chips">
+            <span class="chip">R</span>
+            <span class="chip">Images</span>
+            <span class="chip">LASSO</span>
+            <span class="chip">Random Forest</span>
+          </div>
+        
+          <a href="projects/classif_image.html">
+            Voir la page projet →
+          </a>
+        </article>
+    
+      </div>
+    </section>
+    
+    <section id="capacites" class="section">
+      <div class="section-head">
+        <h2>Capacités transversales</h2>
+    
+        <p>
+          Des qualités développées à travers le sport,
+          les projets universitaires et les expériences personnelles,
+          qui complètent les compétences techniques.
+        </p>
+      </div>
+    
+      <div class="capacities-bento">
+    
+        <article class="capacity-big">
+          <div class="eyebrow">Approche personnelle</div>
+    
+          <h3>Une manière de travailler construite par l’expérience</h3>
+    
+          <p>
+            Le sport, et particulièrement le handball pratiqué pendant plusieurs années,
+            m’a appris l’importance du collectif, de la régularité
+            et de la progression dans le temps.
+          </p>
+    
+          <p>
+            Les projets réalisés pendant ma formation m’ont permis
+            de développer une capacité à travailler en équipe,
+            structurer une démarche et communiquer clairement les résultats.
+          </p>
+    
+          <p>
+            Mes expériences personnelles et mes voyages
+            m’ont également apporté autonomie, curiosité
+            et capacité d’adaptation dans différents environnements.
+          </p>
+    
+          <div class="chips">
+            <span class="chip">Travail d’équipe</span>
+            <span class="chip">Communication</span>
+            <span class="chip">Organisation</span>
+            <span class="chip">Adaptation</span>
+            <span class="chip">Persévérance</span>
+          </div>
+        </article>
+    
+        <div class="capacity-column">
+    
+          <article class="capacity-small dark-panel">
+            <strong>Travail collectif</strong>
+    
+            <p>
+              Collaborer efficacement
+              et avancer vers un objectif commun.
+            </p>
+          </article>
+    
+          <article class="capacity-small">
+            <strong>Communication</strong>
+    
+            <p>
+              Présenter clairement
+              une démarche et des résultats.
+            </p>
+          </article>
+    
+          <article class="capacity-small">
+            <strong>Organisation</strong>
+    
+            <p>
+              Structurer les étapes d’un projet
+              et respecter les délais.
+            </p>
+          </article>
+    
+        </div>
+    
+        <div class="capacity-column">
+    
+          <article class="capacity-small">
+            <strong>Adaptation</strong>
+    
+            <p>
+              S’intégrer rapidement
+              dans différents contextes.
+            </p>
+          </article>
+    
+          <article class="capacity-small dark-panel">
+            <strong>Persévérance</strong>
+    
+            <p>
+              Maintenir ses efforts
+              et progresser dans la durée.
+            </p>
+          </article>
+    
+          <article class="capacity-small">
+            <strong>Analyse</strong>
+    
+            <p>
+              Comprendre un problème
+              et construire une solution cohérente.
+            </p>
+          </article>
+    
+        </div>
+    
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll(".project-card");
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+
+        filterButtons.forEach((btn) => btn.classList.remove("active"));
+        button.classList.add("active");
+
+        projectCards.forEach((card) => {
+          const category = card.dataset.category;
+
+          if (filter === "all" || category === filter) {
+            card.classList.remove("hidden");
+          } else {
+            card.classList.add("hidden");
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

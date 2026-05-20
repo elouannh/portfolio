@@ -1,0 +1,1524 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concours datavisualisation : tendances météo long terme · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: 78vh;
+      padding: clamp(56px, 6vw, 88px) 0 clamp(50px, 6vw, 76px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+      gap: clamp(22px, 3vw, 42px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .hero-content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 42px;
+      bottom: 42px;
+      left: 48%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .project-hero::after {
+      content: "";
+      position: absolute;
+      right: 1%;
+      bottom: 13%;
+      width: 230px;
+      height: 230px;
+      background: radial-gradient(circle, rgba(47,47,47,.18) 2px, transparent 3px);
+      background-size: 22px 22px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.4rem, 4.35vw, 4.55rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      color: #111;
+    }
+
+    h1 span {
+      display: block;
+      white-space: nowrap;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3.8vw, 3.8rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.25vw, 1.18rem);
+      color: #3e3e3e;
+      max-width: 650px;
+      margin-bottom: 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 680px;
+      margin: 28px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 390px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(4rem, 9vw, 7rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.25rem, 2vw, 1.7rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .visual {
+      margin-top: 24px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+
+    .visual img {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .visual figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .tool-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tool-grid span {
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .82rem;
+      font-weight: 800;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .chart-controls button {
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      padding: 10px 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .chart-controls button:hover,
+    .chart-controls button.active {
+      background: #fff;
+      color: var(--dark);
+      transform: translateY(-2px);
+    }
+
+    .chart-area {
+      overflow-x: auto;
+      background: #fff;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.16);
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 650px;
+      height: 370px;
+      display: block;
+    }
+
+    .axis {
+      stroke: rgba(20,20,20,.18);
+      stroke-width: 1;
+    }
+
+    .line-guyane {
+      fill: none;
+      stroke: #8b8b8b;
+      stroke-width: 3;
+    }
+
+    .line-bdr {
+      fill: none;
+      stroke: #151515;
+      stroke-width: 3;
+    }
+
+    .point-guyane {
+      fill: #8b8b8b;
+      stroke: #fff;
+      stroke-width: 2;
+      cursor: pointer;
+    }
+
+    .point-bdr {
+      fill: #151515;
+      stroke: #fff;
+      stroke-width: 2;
+      cursor: pointer;
+    }
+
+    .bar-guyane {
+      fill: #8b8b8b;
+    }
+
+    .bar-bdr {
+      fill: #151515;
+    }
+
+    .chart-label {
+      fill: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      color: rgba(255,255,255,.82);
+      font-weight: 800;
+      font-size: .92rem;
+    }
+
+    .legend-guyane::before,
+    .legend-bdr::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 4px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .legend-guyane::before {
+      background: #8b8b8b;
+    }
+
+    .legend-bdr::before {
+      background: #fff;
+    }
+
+    .chart-text {
+      margin-top: 20px;
+      color: rgba(255,255,255,.78) !important;
+      max-width: 850px;
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+      font-size: .85rem;
+      opacity: 0;
+      transform: translate(-50%, -125%);
+      transition: opacity .15s ease;
+      border-radius: 10px;
+    }
+
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto;
+        width: 90vw;
+        height: 38%;
+        border-radius: 42px 0 0 42px;
+        opacity: .7;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+
+      h1 {
+        font-size: clamp(2.8rem, 9vw, 5rem);
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero {
+        min-height: auto;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto;
+        width: 90vw;
+        height: 42%;
+        border-radius: 42px 0 0 42px;
+        opacity: .7;
+      }
+
+      .project-hero::after {
+        display: none;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+
+      .toc {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+      }
+
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open {
+        display: flex;
+      }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main {
+        width: calc(100% - 24px);
+      }
+
+      .project-hero {
+        padding: 44px 0 54px;
+        gap: 28px;
+      }
+
+      .project-hero::before {
+        display: none;
+      }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 {
+        font-size: clamp(2rem, 10vw, 3rem);
+      }
+
+      .hero-kicker {
+        align-items: flex-start;
+      }
+
+      .hero-line {
+        display: none;
+      }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .lead {
+        font-size: 1rem;
+      }
+
+      .hero-mini,
+      .grid,
+      .grid-2,
+      .next-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        padding: 54px 0;
+      }
+
+      .section-head {
+        gap: 18px;
+      }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact {
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Valoriser · Projet data</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Concours</span>
+          <span>Datavisualisation</span>
+        </h1>
+
+        <p class="lead">
+          Analyse comparative de données climatiques entre la Guyane et les Bouches-du-Rhône,
+          avec l’objectif de transformer des données brutes en visualisations claires,
+          lisibles et utiles à l’interprétation.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#resultats">Voir les résultats</a>
+          <a class="btn" href="#methodologie">Comprendre la méthode</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Durée</strong>
+            Projet réalisé en une journée.
+          </div>
+          <div class="mini-item">
+            <strong>Données</strong>
+            Climat de 1950 à 2022.
+          </div>
+          <div class="mini-item">
+            <strong>Outils</strong>
+            R, ggplot2 et visualisation.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">02</div>
+
+        <p>
+          Un projet court centré sur la valorisation visuelle de données météorologiques
+          longues, avec une comparaison entre deux territoires aux climats très différents.
+        </p>
+
+        <div class="chips">
+          <span class="chip">Dataviz</span>
+          <span class="chip">R</span>
+          <span class="chip">ggplot2</span>
+          <span class="chip">Météo France</span>
+          <span class="chip">Travail en groupe</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>2</strong>
+            <span>territoires</span>
+          </div>
+          <div class="stat">
+            <strong>4</strong>
+            <span>indicateurs</span>
+          </div>
+          <div class="stat">
+            <strong>1950</strong>
+            <span>début</span>
+          </div>
+          <div class="stat">
+            <strong>2022</strong>
+            <span>fin</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          La page reprend la même identité graphique que l’index : fond clair, cartes arrondies,
+          typographie forte, boutons en pilule et sections sobres.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#resume">Résumé</a>
+          <a href="#objectif">Objectif</a>
+          <a href="#donnees">Données</a>
+          <a href="#methodologie">Méthode</a>
+          <a href="#outils">Outils</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#difficultes">Difficultés</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="resume" class="panel large">
+            <div class="eyebrow">Vue d’ensemble</div>
+            <h2>Ce que raconte le projet</h2>
+
+            <p>
+              Ce projet de datavisualisation consistait à comparer deux territoires très différents :
+              la Guyane et les Bouches-du-Rhône. L’objectif était de rendre lisibles des séries
+              climatiques longues grâce à des graphiques adaptés.
+            </p>
+
+            <p>
+              L’analyse s’est concentrée sur les températures, les précipitations, l’humidité et
+              certains phénomènes météorologiques, afin de faire ressortir des tendances sur le long terme.
+            </p>
+
+            <figure class="visual">
+              <img src="../assets/img/page12_img1.png" alt="Visualisation climatique issue du projet">
+              <figcaption>
+                Exemple de visualisation utilisée pour illustrer la démarche et les résultats.
+              </figcaption>
+            </figure>
+          </article>
+
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif</div>
+            <h2>Comparer deux territoires par la donnée</h2>
+
+            <p>
+              L’enjeu n’était pas seulement de produire des graphiques, mais de choisir des représentations
+              capables de raconter clairement une tendance, un écart ou une évolution.
+            </p>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Guyane</h3>
+                <p>
+                  Un territoire tropical humide, utile pour observer les niveaux d’humidité et de pluie.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Bouches-du-Rhône</h3>
+                <p>
+                  Un territoire méditerranéen, permettant une comparaison avec un climat plus sec.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="donnees" class="panel large">
+            <div class="eyebrow">Données utilisées</div>
+            <h2>Des séries climatiques longues</h2>
+
+            <p>
+              Les fichiers utilisés contiennent des mesures climatiques mensuelles. Une variable année
+              a été extraite à partir du champ AAAAMM, puis une variable de décennie a été créée
+              pour analyser les tendances de manière plus lisible.
+            </p>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Fichier Guyane</h3>
+                <p><strong>MENSQ_973_previous-1950-2022.csv</strong></p>
+                <p>Données utilisées pour représenter un climat tropical.</p>
+              </article>
+
+              <article class="card">
+                <h3>Fichier Bouches-du-Rhône</h3>
+                <p><strong>MENSQ_13_previous-1950-2022.csv</strong></p>
+                <p>Données utilisées pour représenter un climat méditerranéen.</p>
+              </article>
+            </div>
+          </article>
+
+          <article id="methodologie" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche rapide et structurée</h2>
+
+            <ol class="step-list">
+              <li>Importation des fichiers CSV dans R.</li>
+              <li>Nettoyage et préparation des données climatiques.</li>
+              <li>Extraction de l’année à partir de la variable AAAAMM.</li>
+              <li>Création d’une variable décennie pour lisser les tendances.</li>
+              <li>Sélection des indicateurs : températures, pluie, humidité et phénomènes météo.</li>
+              <li>Création de visualisations avec R et ggplot2.</li>
+              <li>Synthèse des résultats dans un rapport visuel.</li>
+            </ol>
+          </article>
+
+          <div class="grid-2" id="outils">
+            <article class="panel">
+              <div class="eyebrow">Outils</div>
+              <h2>Logiciels</h2>
+
+              <div class="tool-grid">
+                <span>R</span>
+                <span>ggplot2</span>
+                <span>CSV</span>
+                <span>RMarkdown</span>
+                <span>Datavisualisation</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Compétences</div>
+              <h2>Savoir-faire</h2>
+
+              <div class="tool-grid">
+                <span>Nettoyer les données</span>
+                <span>Comparer des territoires</span>
+                <span>Choisir des indicateurs</span>
+                <span>Créer des graphiques</span>
+                <span>Synthétiser rapidement</span>
+              </div>
+            </article>
+          </div>
+
+          <article id="resultats" class="panel large dark-panel">
+            <div class="eyebrow">Résultats</div>
+            <h2>Visualiser les écarts</h2>
+
+            <p>
+              Les graphiques ci-dessous illustrent le type de lecture produit pendant le projet :
+              suivre une tendance temporelle, comparer deux territoires, puis rendre les écarts
+              immédiatement compréhensibles.
+            </p>
+
+            <div class="chart-controls">
+              <button class="active" data-chart="temperature">Température</button>
+              <button data-chart="rain">Jours de pluie</button>
+              <button data-chart="humidity">Humidité</button>
+            </div>
+
+            <div class="chart-area" id="chartArea"></div>
+
+            <div class="chart-legend">
+              <span class="legend-guyane">Guyane</span>
+              <span class="legend-bdr">Bouches-du-Rhône</span>
+            </div>
+
+            <p class="chart-text" id="chartText">
+              La courbe permet de suivre l’évolution des températures moyennes par décennie.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Enseignements</div>
+            <h2>Ce que le projet montre</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Contraste climatique</h3>
+                <p>
+                  La comparaison met en évidence des climats très différents, notamment sur l’humidité
+                  et les précipitations.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Choix graphique</h3>
+                <p>
+                  Une même donnée peut être interprétée différemment selon le graphique utilisé.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Lecture par décennie</h3>
+                <p>
+                  Le regroupement par décennie facilite la lecture globale des tendances.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="difficultes" class="panel large">
+            <div class="eyebrow">Difficultés</div>
+            <h2>Contraintes rencontrées</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Comprendre les variables</h3>
+                <p>
+                  Les fichiers climatiques contenaient beaucoup d’indicateurs. Il fallait identifier
+                  rapidement les variables utiles.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Choisir la bonne visualisation</h3>
+                <p>
+                  Courbes, boxplots, barres et violons ont été testés pour sélectionner les formats
+                  les plus lisibles.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Comparer deux territoires</h3>
+                <p>
+                  Les différences climatiques entre les deux zones demandaient de contextualiser
+                  les écarts observés.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Travailler vite</h3>
+                <p>
+                  Le concours se déroulait sur une journée, ce qui imposait de prioriser les analyses.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Ce projet m’a permis de renforcer ma capacité à passer rapidement de données brutes
+              à une présentation visuelle structurée. Il m’a aussi appris qu’une bonne visualisation
+              repose autant sur le choix de l’indicateur que sur le graphique utilisé.
+            </p>
+
+            <ul>
+              <li><strong>Analyse :</strong> comprendre les variables climatiques et sélectionner les indicateurs pertinents.</li>
+              <li><strong>Valorisation :</strong> transformer les résultats en graphiques lisibles.</li>
+              <li><strong>Communication :</strong> présenter une comparaison claire entre deux territoires.</li>
+            </ul>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="next-grid">
+              <a class="btn" href="enquete-discriminations.html">
+                ← Enquête universitaire
+              </a>
+
+              <a class="btn dark" href="exploration-forza-r-acp.html">
+                Exploration multivariée Forza →
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+
+    const chartArea = document.getElementById("chartArea");
+    const chartText = document.getElementById("chartText");
+    const buttons = document.querySelectorAll(".chart-controls button");
+
+    let climateRows = [];
+
+    async function loadClimateData() {
+      try {
+        const response = await fetch("data/climat_data.json");
+        if (!response.ok) throw new Error("JSON introuvable");
+    
+        climateRows = await response.json();
+    
+        renderChart("temperature");
+      } catch (error) {
+        console.error(error);
+        chartArea.innerHTML = "<p style='color:#151515;font-weight:800;'>Impossible de charger les données JSON.</p>";
+      }
+    }
+
+    function formatNumber(value) {
+      return Number(value).toFixed(1).replace(".", ",");
+    }
+
+    function getValue(row, key) {
+      return Number(row[key]) || 0;
+    }
+
+    function renderChart(type) {
+      buttons.forEach(button => {
+        button.classList.toggle("active", button.dataset.chart === type);
+      });
+
+      if (type === "temperature") {
+        renderLineChart("temperature_moyenne", "°C");
+        chartText.textContent = "La courbe montre l’évolution des températures moyennes par décennie et permet de comparer les tendances entre les deux territoires.";
+      }
+
+      if (type === "rain") {
+        renderBarChart("jours_pluie_1mm", "jours");
+        chartText.textContent = "Le graphique compare le nombre moyen de jours de pluie d’au moins 1 mm sur la dernière décennie disponible.";
+      }
+
+      if (type === "humidity") {
+        renderBarChart("humidite_max", "%");
+        chartText.textContent = "Le graphique compare l’humidité maximale moyenne sur la dernière décennie disponible.";
+      }
+    }
+
+    function renderLineChart(key, unit) {
+      const width = 720;
+      const height = 340;
+      const padding = 54;
+
+      const rows = climateRows.filter(row => row.territoire === "Guyane" || row.territoire === "Bouches-du-Rhône");
+      const years = [...new Set(rows.map(row => Number(row.dec)))].sort((a, b) => a - b);
+      const values = rows.map(row => getValue(row, key));
+
+      const minYear = Math.min(...years);
+      const maxYear = Math.max(...years);
+      const minValue = Math.floor(Math.min(...values) - 1);
+      const maxValue = Math.ceil(Math.max(...values) + 1);
+
+      const xScale = year => padding + ((year - minYear) / (maxYear - minYear)) * (width - padding * 2);
+      const yScale = value => height - padding - ((value - minValue) / (maxValue - minValue)) * (height - padding * 2);
+
+      const territories = {
+        "Guyane": rows.filter(row => row.territoire === "Guyane").sort((a, b) => Number(a.dec) - Number(b.dec)),
+        "Bouches-du-Rhône": rows.filter(row => row.territoire === "Bouches-du-Rhône").sort((a, b) => Number(a.dec) - Number(b.dec))
+      };
+
+      const path = territoryRows => territoryRows.map((row, index) => {
+        const x = xScale(Number(row.dec));
+        const y = yScale(getValue(row, key));
+        return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+      }).join(" ");
+
+      chartArea.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${width} ${height}">
+          <line class="axis" x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}"></line>
+          <line class="axis" x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}"></line>
+
+          ${years.map(year => `
+            <text class="chart-label" x="${xScale(year) - 14}" y="${height - 18}">${year}</text>
+          `).join("")}
+
+          <path class="line-guyane" d="${path(territories["Guyane"])}"></path>
+          <path class="line-bdr" d="${path(territories["Bouches-du-Rhône"])}"></path>
+
+          ${territories["Guyane"].map(row => `
+            <circle class="point-guyane tooltip-point" cx="${xScale(Number(row.dec))}" cy="${yScale(getValue(row, key))}" r="5"
+              data-info="Guyane — ${row.dec}<br>${formatNumber(getValue(row, key))} ${unit}"></circle>
+          `).join("")}
+
+          ${territories["Bouches-du-Rhône"].map(row => `
+            <circle class="point-bdr tooltip-point" cx="${xScale(Number(row.dec))}" cy="${yScale(getValue(row, key))}" r="5"
+              data-info="Bouches-du-Rhône — ${row.dec}<br>${formatNumber(getValue(row, key))} ${unit}"></circle>
+          `).join("")}
+        </svg>
+      `;
+
+      activateTooltip();
+    }
+
+    function renderBarChart(key, unit) {
+      const width = 720;
+      const height = 340;
+      const padding = 54;
+
+      const latestDec = Math.max(...climateRows.map(row => Number(row.dec)));
+      const rows = climateRows.filter(row => Number(row.dec) === latestDec);
+      const maxValue = Math.max(...rows.map(row => getValue(row, key)), 1);
+
+      chartArea.innerHTML = `
+        <svg class="chart-svg" viewBox="0 0 ${width} ${height}">
+          <line class="axis" x1="${padding}" y1="${height - padding}" x2="${width - padding}" y2="${height - padding}"></line>
+          <line class="axis" x1="${padding}" y1="${padding}" x2="${padding}" y2="${height - padding}"></line>
+
+          ${rows.map((row, index) => {
+            const barWidth = 130;
+            const gap = 90;
+            const x = padding + 80 + index * (barWidth + gap);
+            const barHeight = (getValue(row, key) / maxValue) * (height - padding * 2);
+            const y = height - padding - barHeight;
+            const cls = row.territoire === "Guyane" ? "bar-guyane" : "bar-bdr";
+
+            return `
+              <rect class="${cls} tooltip-point" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}"
+                data-info="${row.territoire} — ${latestDec}<br>${formatNumber(getValue(row, key))} ${unit}"></rect>
+              <text class="chart-label" x="${x}" y="${height - 24}">${row.territoire}</text>
+              <text class="chart-label" x="${x + 30}" y="${y - 10}">${formatNumber(getValue(row, key))}</text>
+            `;
+          }).join("")}
+        </svg>
+      `;
+
+      activateTooltip();
+    }
+
+    function activateTooltip() {
+      let tooltip = document.querySelector(".tooltip");
+
+      if (!tooltip) {
+        tooltip = document.createElement("div");
+        tooltip.className = "tooltip";
+        document.body.appendChild(tooltip);
+      }
+
+      document.querySelectorAll(".tooltip-point").forEach(point => {
+        point.addEventListener("mouseenter", () => {
+          tooltip.innerHTML = point.dataset.info;
+          tooltip.style.opacity = "1";
+        });
+
+        point.addEventListener("mousemove", event => {
+          tooltip.style.left = event.clientX + "px";
+          tooltip.style.top = event.clientY - 12 + "px";
+        });
+
+        point.addEventListener("mouseleave", () => {
+          tooltip.style.opacity = "0";
+        });
+      });
+    }
+
+    buttons.forEach(button => {
+      button.addEventListener("click", () => {
+        renderChart(button.dataset.chart);
+      });
+    });
+
+    loadClimateData();
+  </script>
+</body>
+</html>

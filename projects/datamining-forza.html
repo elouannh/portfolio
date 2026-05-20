@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Mining : prédiction des catégories de véhicules · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(34px, 4vw, 58px) 0 clamp(34px, 4vw, 58px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4vw, 48px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .project-hero::after {
+      content: "";
+      position: absolute;
+      right: 1%;
+      bottom: 13%;
+      width: 230px;
+      height: 230px;
+      background: radial-gradient(circle, rgba(47,47,47,.18) 2px, transparent 3px);
+      background-size: 22px 22px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .hero-content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.4rem, 3.8vw, 4.35rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: #111;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 3.8vw, 3.8rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 26px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 370px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.25rem, 2vw, 1.7rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .chips,
+    .tool-grid,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips {
+      margin: 0 0 18px;
+    }
+
+    .chip,
+    .tool-grid span,
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .result-table-wrapper {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .result-table th {
+      background: var(--dark);
+      color: #fff;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .result-table td {
+      color: #4a4a4a;
+      font-weight: 700;
+    }
+
+    .result-table .best-row {
+      background: var(--surface-soft);
+    }
+
+    .result-table .best-row td:first-child {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .metric-list,
+    .bar-list,
+    .model-list,
+    .corpus-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-line,
+    .bar-item,
+    .model-row,
+    .corpus-line,
+    .corpus-result {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px;
+      font-weight: 800;
+    }
+
+    .metric-line strong {
+      color: var(--text);
+    }
+
+    .model-row,
+    .corpus-line {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      overflow: hidden;
+      transition: .25s ease;
+    }
+
+    .model-row:hover,
+    .corpus-line:hover {
+      transform: translateX(4px);
+      box-shadow: var(--shadow);
+    }
+
+    .model-name,
+    .corpus-name {
+      background: var(--surface-soft);
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #181818;
+    }
+
+    .model-text,
+    .corpus-text {
+      padding: 22px;
+    }
+
+    .model-text p,
+    .corpus-text p {
+      margin-bottom: 0;
+    }
+
+    .split-card {
+      text-align: center;
+    }
+
+    .split-donut {
+      width: min(240px, 70vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(#2f2f2f 0 80%, #9a9a9a 80% 100%);
+      display: grid;
+      place-items: center;
+      margin: 18px auto 22px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), var(--shadow-soft);
+    }
+
+    .split-donut::before {
+      content: "80/20";
+      width: 58%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: var(--dark);
+    }
+
+    .legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .legend div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--dark);
+      flex-shrink: 0;
+    }
+
+    .dot.light { background: #9a9a9a; }
+
+    .bar-item {
+      padding: 18px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .bar-track {
+      height: 16px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(20,20,20,.05);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--dark);
+      border-radius: 999px;
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        min-height: calc(100vh - 96px);
+        padding: 32px 0 42px;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 32px;
+        align-items: center;
+      }
+    
+      .project-hero::before {
+        inset: 24px calc((50vw - 50%) * -1) 24px 50%;
+        width: auto;
+        height: auto;
+        border-radius: 42px 0 0 42px;
+        opacity: 1;
+      }
+    
+      .hero-card {
+        max-width: 330px;
+        justify-self: end;
+      }
+    
+      h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+      }
+    
+      .lead {
+        font-size: .98rem;
+      }
+    
+      .hero-mini {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero::after { display: none; }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    
+    @media (max-height: 850px) and (min-width: 901px) {
+      .site-header {
+        margin-top: 10px;
+        padding: 8px 16px;
+      }
+    
+      .project-hero {
+        min-height: calc(100vh - 82px);
+        padding: 22px 0 30px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 30px;
+      }
+    
+      .crumb {
+        margin-bottom: 12px;
+        padding: 7px 12px;
+      }
+    
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+    
+      h1 {
+        font-size: clamp(2.2rem, 3.7vw, 3.65rem);
+        margin-bottom: 14px;
+      }
+    
+      .lead {
+        font-size: .9rem;
+        line-height: 1.42;
+        margin-bottom: 14px;
+      }
+    
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+    
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+    
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+    
+      .hero-card {
+        max-width: 320px;
+        padding: 14px;
+      }
+    
+      .project-number {
+        font-size: 4.2rem;
+        margin-bottom: 10px;
+      }
+    
+      .hero-card p {
+        font-size: .88rem;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
+    
+      .chip {
+        padding: 5px 9px;
+        font-size: .68rem;
+      }
+    
+      .stats {
+        gap: 6px;
+        margin-top: 10px;
+      }
+    
+      .stat {
+        padding: 8px 5px;
+      }
+    
+      .stat strong {
+        font-size: 1.05rem;
+      }
+    
+      .stat span {
+        font-size: .55rem;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 38px 0 48px;
+        gap: 24px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 { font-size: clamp(2rem, 10vw, 3rem); }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .grid,
+      .grid-2,
+      .stats,
+      .next-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .model-row,
+      .corpus-line {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 54px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Analyser · Projet Data Mining</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Data Mining :</span>
+          <span>classification</span>
+          <span>de véhicules</span>
+        </h1>
+
+        <p class="lead">
+          Projet de classification supervisée réalisé à partir du Forza Final Dataset.
+          L’objectif était de prédire la catégorie <strong>stock_specs</strong> d’un véhicule
+          à partir de ses caractéristiques techniques et qualitatives.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#resultats">Voir les résultats</a>
+          <a class="btn" href="#methodologie">Comprendre la méthode</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Dataset</strong>
+            Forza Final Dataset.
+          </div>
+          <div class="mini-item">
+            <strong>Données</strong>
+            525 lignes.
+          </div>
+          <div class="mini-item">
+            <strong>Variables</strong>
+            22 colonnes.
+          </div>
+          <div class="mini-item">
+            <strong>Cible</strong>
+            stock_specs.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">03</div>
+
+        <p>
+          Un projet d’analyse orienté machine learning, avec comparaison de plusieurs modèles
+          de classification et étude de l’impact des corpus de variables.
+        </p>
+
+        <div class="chips">
+          <span class="chip">Data Mining</span>
+          <span class="chip">Classification</span>
+          <span class="chip">SVM</span>
+          <span class="chip">Decision Tree</span>
+          <span class="chip">XGBoost</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>6</strong>
+            <span>catégories</span>
+          </div>
+          <div class="stat">
+            <strong>6</strong>
+            <span>modèles</span>
+          </div>
+          <div class="stat">
+            <strong>4</strong>
+            <span>corpus</span>
+          </div>
+          <div class="stat">
+            <strong>80/20</strong>
+            <span>train test</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette page reprend l’identité du portfolio : fond clair, cartes arrondies,
+          gris profonds, boutons en pilule et mise en page responsive.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#objectif">Objectif</a>
+          <a href="#methodologie">Méthode</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#modeles">Modèles</a>
+          <a href="#corpus">Corpus</a>
+          <a href="#impact-corpus">Impact</a>
+          <a href="#difficultes">Difficultés</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif du projet</div>
+            <h2>Classer automatiquement les véhicules</h2>
+
+            <p>
+              Le projet avait pour but de prédire automatiquement la catégorie d’un véhicule :
+              S2, S1, A, B, C ou D. Cette catégorie correspond à la variable cible
+              <strong>stock_specs</strong>.
+            </p>
+
+            <p>
+              La prédiction repose sur des caractéristiques comme la vitesse, l’accélération,
+              la tenue de route, la transmission, le type de véhicule ou encore certains éléments
+              liés aux performances globales.
+            </p>
+
+            <div class="grid">
+              <article class="card">
+                <h3>6 catégories</h3>
+                <p>S2, S1, A, B, C et D sont les classes à prédire.</p>
+              </article>
+
+              <article class="card">
+                <h3>6 modèles</h3>
+                <p>ZeroR, KNN, SVM, Decision Tree, Random Forest et XGBoost.</p>
+              </article>
+
+              <article class="card">
+                <h3>4 corpus</h3>
+                <p>Plusieurs groupes de variables sont comparés pour mesurer leur impact.</p>
+              </article>
+            </div>
+          </article>
+
+          <article id="methodologie" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche de classification</h2>
+
+            <ol class="step-list">
+              <li>Retrait de la variable <strong>Stock_Rating</strong> pour éviter une fuite d’information.</li>
+              <li>Conversion de certaines variables numériques comme la vitesse, l’accélération et les g-force.</li>
+              <li>Encodage des variables qualitatives pour les rendre exploitables par les modèles.</li>
+              <li>Séparation des données en 80 % apprentissage et 20 % test.</li>
+              <li>Comparaison de six modèles de classification supervisée.</li>
+              <li>Évaluation avec accuracy, precision, recall et F1-score.</li>
+            </ol>
+          </article>
+
+          <article id="resultats" class="panel large dark-panel">
+            <div class="eyebrow">Résultats globaux</div>
+            <h2>Comparer les modèles</h2>
+
+            <p>
+              Les meilleurs résultats sont obtenus par SVM, Decision Tree et XGBoost.
+              Le Decision Tree se distingue par son F1-score, tandis que SVM obtient le meilleur recall.
+            </p>
+
+            <div class="result-table-wrapper">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th>Modèle</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-score</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr>
+                    <td>ZeroR</td>
+                    <td>21%</td>
+                    <td>3%</td>
+                    <td>17%</td>
+                    <td>6%</td>
+                  </tr>
+                  <tr>
+                    <td>KNN</td>
+                    <td>46%</td>
+                    <td>32%</td>
+                    <td>47%</td>
+                    <td>35%</td>
+                  </tr>
+                  <tr class="best-row">
+                    <td>SVM</td>
+                    <td>79%</td>
+                    <td>80%</td>
+                    <td>82%</td>
+                    <td>78%</td>
+                  </tr>
+                  <tr class="best-row">
+                    <td>Decision Tree</td>
+                    <td>78%</td>
+                    <td>83%</td>
+                    <td>81%</td>
+                    <td>79%</td>
+                  </tr>
+                  <tr>
+                    <td>Random Forest</td>
+                    <td>75%</td>
+                    <td>73%</td>
+                    <td>75%</td>
+                    <td>72%</td>
+                  </tr>
+                  <tr class="best-row">
+                    <td>XGBoost</td>
+                    <td>79%</td>
+                    <td>75%</td>
+                    <td>80%</td>
+                    <td>76%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="grid-2">
+            <article class="panel dark-panel">
+              <div class="eyebrow">Meilleur compromis</div>
+              <h2>Decision Tree</h2>
+              <p>
+                Le Decision Tree est retenu comme modèle particulièrement intéressant grâce à son équilibre
+                entre performance, lisibilité et interprétation des décisions de classement.
+              </p>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Pourquoi ce choix ?</div>
+              <h2>Un modèle lisible</h2>
+
+              <div class="metric-list">
+                <div class="metric-line">
+                  <span>Performance solide</span>
+                  <strong>78% accuracy</strong>
+                </div>
+                <div class="metric-line">
+                  <span>Meilleur F1-score</span>
+                  <strong>79%</strong>
+                </div>
+                <div class="metric-line">
+                  <span>Très bonne précision</span>
+                  <strong>83%</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article id="modeles" class="panel large">
+            <div class="eyebrow">Lecture des modèles</div>
+            <h2>Comprendre les performances</h2>
+
+            <div class="model-list">
+              <div class="model-row">
+                <div class="model-name">SVM</div>
+                <div class="model-text">
+                  <p>
+                    Très performant globalement, avec une accuracy de 79 % et le meilleur recall.
+                    Il identifie bien les catégories, mais son interprétation est moins directe.
+                  </p>
+                </div>
+              </div>
+
+              <div class="model-row">
+                <div class="model-name">Decision Tree</div>
+                <div class="model-text">
+                  <p>
+                    Très bon compromis entre performance et lisibilité. Son F1-score de 79 %
+                    permet de le considérer comme l’un des modèles les plus pertinents du projet.
+                  </p>
+                </div>
+              </div>
+
+              <div class="model-row">
+                <div class="model-name">XGBoost</div>
+                <div class="model-text">
+                  <p>
+                    Modèle performant avec 79 % d’accuracy. Il reste cependant plus complexe à expliquer
+                    qu’un arbre de décision simple dans le cadre d’un portfolio.
+                  </p>
+                </div>
+              </div>
+
+              <div class="model-row">
+                <div class="model-name">Random Forest</div>
+                <div class="model-text">
+                  <p>
+                    Résultats corrects avec 75 % d’accuracy, mais légèrement inférieurs aux meilleurs modèles.
+                    Il reste utile pour comparer avec une approche ensembliste.
+                  </p>
+                </div>
+              </div>
+
+              <div class="model-row">
+                <div class="model-name">KNN / ZeroR</div>
+                <div class="model-text">
+                  <p>
+                    KNN reste limité sur ce jeu de données, tandis que ZeroR sert surtout de modèle de référence.
+                    Leurs résultats montrent l’intérêt des modèles plus avancés.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="corpus" class="panel large">
+            <div class="eyebrow">Corpus</div>
+            <h2>Répartition et construction</h2>
+
+            <p>
+              Les variables ont été regroupées en plusieurs corpus pour analyser l’impact du choix des données.
+              Cette comparaison permet de voir si le modèle a besoin de toutes les informations ou si certains
+              groupes de variables suffisent.
+            </p>
+
+            <div class="grid-2">
+              <article class="card split-card">
+                <h3>Répartition train / test</h3>
+                <div class="split-donut"></div>
+                <div class="legend">
+                  <div><span class="dot"></span><strong>80%</strong> Train</div>
+                  <div><span class="dot light"></span><strong>20%</strong> Test</div>
+                </div>
+              </article>
+
+              <div class="corpus-list">
+                <div class="corpus-line">
+                  <div class="corpus-name">Corpus 1</div>
+                  <div class="corpus-text">
+                    <h3>Global</h3>
+                    <p>Toutes les variables sont utilisées, sauf Stock_Rating.</p>
+                  </div>
+                </div>
+
+                <div class="corpus-line">
+                  <div class="corpus-name">Corpus 2</div>
+                  <div class="corpus-text">
+                    <h3>Performance only</h3>
+                    <p>Corpus centré sur speed, handling, acceleration, launch et offroad.</p>
+                  </div>
+                </div>
+
+                <div class="corpus-line">
+                  <div class="corpus-name">Corpus 3</div>
+                  <div class="corpus-text">
+                    <h3>Filtré numérique</h3>
+                    <p>Corpus numérique avec retrait de Top_Speed, 0-60_Mph, 0-100_Mph et g-force.</p>
+                  </div>
+                </div>
+
+                <div class="corpus-line">
+                  <div class="corpus-name">Corpus 4</div>
+                  <div class="corpus-text">
+                    <h3>Qualitatif</h3>
+                    <p>Corpus composé de variables qualitatives comme Model_type, Drive_Type et groupe_poids.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="impact-corpus" class="panel large">
+            <div class="eyebrow">Impact du choix des corpus</div>
+            <h2>Le corpus global domine</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Résultats selon les corpus</h3>
+
+                <div class="metric-list">
+                  <div class="metric-line">
+                    <span>Global</span>
+                    <strong>F1 : 79,5%</strong>
+                  </div>
+                  <div class="metric-line">
+                    <span>Filtré numérique</span>
+                    <strong>F1 : 70,7%</strong>
+                  </div>
+                  <div class="metric-line">
+                    <span>Performance only</span>
+                    <strong>F1 : 68%</strong>
+                  </div>
+                  <div class="metric-line">
+                    <span>Qualitatif</span>
+                    <strong>F1 : 55%</strong>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Meilleur corpus</h3>
+                <h2>79,5%</h2>
+                <p>
+                  F1-score obtenu avec le corpus global sur le modèle le plus performant étudié : Decision Tree.
+                </p>
+              </article>
+            </div>
+
+          </article>
+
+          <article id="difficultes" class="panel large">
+            <div class="eyebrow">Difficultés rencontrées</div>
+            <h2>Les points techniques</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Identifier la fuite d’information</h3>
+                <p>
+                  Certaines variables pouvaient donner trop directement la réponse au modèle.
+                  La variable Stock_Rating a donc été supprimée.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Construire les corpus</h3>
+                <p>
+                  Il fallait choisir quels groupes de variables comparer et réfléchir au sens de chaque variable.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Comparer plusieurs métriques</h3>
+                <p>
+                  Accuracy, precision, recall et F1-score ont permis d’avoir une vision plus complète.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Interpréter les résultats</h3>
+                <p>
+                  Certains modèles sont performants mais plus difficiles à expliquer visuellement.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="competences">
+            <article class="panel">
+              <div class="eyebrow">Outils et notions</div>
+              <h2>Techniques</h2>
+
+              <div class="tag-list">
+                <span class="tag">Data Mining</span>
+                <span class="tag">Classification</span>
+                <span class="tag">SVM</span>
+                <span class="tag">Decision Tree</span>
+                <span class="tag">Random Forest</span>
+                <span class="tag">XGBoost</span>
+                <span class="tag">KNN</span>
+                <span class="tag">Matrice de confusion</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Compétences</div>
+              <h2>Savoir-faire</h2>
+
+              <div class="tag-list">
+                <span class="tag">Prétraitement</span>
+                <span class="tag">Encodage</span>
+                <span class="tag">Sélection de variables</span>
+                <span class="tag">Évaluation de modèles</span>
+                <span class="tag">Analyse comparative</span>
+                <span class="tag">Interprétation</span>
+                <span class="tag">Communication visuelle</span>
+              </div>
+            </article>
+          </div>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Ce projet m’a permis de comprendre l’importance du prétraitement et du choix des variables
+              dans une tâche de classification. Les résultats montrent que les meilleurs modèles ne sont pas
+              seulement ceux qui obtiennent le meilleur score, mais aussi ceux dont les résultats peuvent être
+              interprétés correctement.
+            </p>
+
+            <p>
+              Le SVM, le Decision Tree et XGBoost obtiennent les meilleurs résultats globaux. Cependant,
+              le Decision Tree ressort comme un modèle particulièrement intéressant grâce à son équilibre entre
+              performance, adaptabilité aux données restreintes et lisibilité du classement.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="series-temporelles-no2.html">← Série temporelle NO₂</a>
+              <a class="btn dark" href="enquete-discriminations.html">Enquête universitaire →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+  </script>
+</body>
+</html>

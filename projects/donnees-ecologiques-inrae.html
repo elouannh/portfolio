@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Données écologiques INRAE · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(32px, 4vw, 58px) 0 clamp(34px, 4vw, 62px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4vw, 48px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .project-hero::after {
+      content: "";
+      position: absolute;
+      right: 1%;
+      bottom: 13%;
+      width: 230px;
+      height: 230px;
+      background: radial-gradient(circle, rgba(47,47,47,.18) 2px, transparent 3px);
+      background-size: 22px 22px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .hero-content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.25rem, 4.1vw, 4.75rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      color: #111;
+    }
+
+    h1 span { display: block; }
+
+    h2 {
+      font-size: clamp(2rem, 3.8vw, 3.8rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 26px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 360px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.25rem, 2vw, 1.7rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .chips,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips { margin: 0 0 18px; }
+
+    .chip,
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .dark-panel .chip,
+    .dark-panel .tag {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .metric-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-line {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px;
+      font-weight: 800;
+    }
+
+    .metric-line strong {
+      color: var(--text);
+    }
+
+    .visual {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-top: 20px;
+    }
+
+    .visual img {
+      width: 100%;
+      display: block;
+      border-radius: 18px;
+    }
+
+    .visual figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 12px;
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 32px;
+      }
+    
+      .project-hero::before {
+        height: auto;
+        inset: 0 calc((50vw - 50%) * -1) 0 50%;
+      }
+    
+      .hero-card {
+        max-width: 330px;
+        justify-self: end;
+      }
+    
+      h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+      }
+    
+      .lead {
+        font-size: .98rem;
+      }
+    
+      .hero-mini {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero::after { display: none; }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 38px 0 48px;
+        gap: 24px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 { font-size: clamp(2rem, 10vw, 3rem); }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .grid,
+      .grid-2,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 54px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+    
+    @media (max-height: 850px) and (min-width: 901px) {
+      .project-hero {
+        padding: 24px 0 32px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 30px;
+      }
+    
+      .crumb {
+        margin-bottom: 12px;
+        padding: 7px 12px;
+      }
+    
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+    
+      h1 {
+        font-size: clamp(2.3rem, 3.8vw, 3.7rem);
+        margin-bottom: 14px;
+      }
+    
+      .lead {
+        font-size: .9rem;
+        line-height: 1.42;
+        margin-bottom: 14px;
+      }
+    
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+    
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+    
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+    
+      .hero-card {
+        max-width: 320px;
+        padding: 14px;
+      }
+    
+      .project-number {
+        font-size: 4.2rem;
+        margin-bottom: 10px;
+      }
+    
+      .hero-card p {
+        font-size: .88rem;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
+    
+      .chip {
+        padding: 5px 9px;
+        font-size: .68rem;
+      }
+    
+      .stats {
+        gap: 6px;
+        margin-top: 10px;
+      }
+    
+      .stat {
+        padding: 8px 5px;
+      }
+    
+      .stat strong {
+        font-size: 1.05rem;
+      }
+    
+      .stat span {
+        font-size: .55rem;
+      }
+    
+      .section {
+        padding: 52px 0;
+      }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Traiter · Stage INRAE</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Données</span>
+          <span>écologiques</span>
+          <span>INRAE</span>
+        </h1>
+
+        <p class="lead">
+          Projet réalisé lors d’un stage de deuxième année à l’INRAE autour de l’abeille sauvage
+          <strong>Rhodanthidium sticticum</strong>. L’objectif était de structurer un jeu de données
+          terrain complexe afin de caractériser les microhabitats de l’espèce sur une parcelle naturelle.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#demarche">Voir la démarche</a>
+          <a class="btn" href="#resultats">Voir les résultats</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Surface</strong>
+            1 hectare étudié.
+          </div>
+
+          <div class="mini-item">
+            <strong>Découpage</strong>
+            400 cellules de 5×5 m.
+          </div>
+
+          <div class="mini-item">
+            <strong>Outils</strong>
+            R, QGIS, Excel.
+          </div>
+
+          <div class="mini-item">
+            <strong>Objectif</strong>
+            Étudier les microhabitats.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">02</div>
+
+        <p>
+          Un projet de traitement de données appliqué à l’écologie, mêlant structuration,
+          spatialisation, visualisation et lecture environnementale.
+        </p>
+
+        <div class="chips">
+          <span class="chip">Stage</span>
+          <span class="chip">INRAE</span>
+          <span class="chip">R</span>
+          <span class="chip">QGIS</span>
+          <span class="chip">Raster</span>
+          <span class="chip">Écologie</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>1 ha</strong>
+            <span>parcelle</span>
+          </div>
+
+          <div class="stat">
+            <strong>400</strong>
+            <span>cellules</span>
+          </div>
+
+          <div class="stat">
+            <strong>5×5 m</strong>
+            <span>taille</span>
+          </div>
+
+          <div class="stat">
+            <strong>R/QGIS</strong>
+            <span>outils</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette fiche présente un projet de stage orienté traitement, structuration et visualisation
+          de données écologiques dans un contexte scientifique réel.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#objectif">Objectif</a>
+          <a href="#donnees">Données</a>
+          <a href="#demarche">Démarche</a>
+          <a href="#visualisation">Visualisation</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#outils">Outils</a>
+          <a href="#competences">Compétences</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif du projet</div>
+            <h2>Structurer des données écologiques</h2>
+
+            <p>
+              Le projet portait sur une espèce d’abeille sauvage, <strong>Rhodanthidium sticticum</strong>,
+              aussi appelée anthidie rousse. La mission consistait à organiser et exploiter des données
+              écologiques afin de mieux comprendre les conditions favorables à sa présence.
+            </p>
+
+            <p>
+              L’objectif data était de transformer des informations écologiques dispersées en données
+              structurées, comparables et exploitables spatialement.
+            </p>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Contexte scientifique</h3>
+                <p>
+                  Travail réalisé dans un cadre réel de recherche en écologie appliquée,
+                  avec des données issues de relevés terrain et de traitements spatiaux.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Espèce étudiée</h3>
+                <p>
+                  L’étude concernait une abeille sauvage dont les microhabitats dépendent
+                  de plusieurs paramètres environnementaux.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Objectif data</h3>
+                <p>
+                  Préparer une base propre pour permettre une lecture spatiale claire
+                  des conditions écologiques de la parcelle.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="donnees" class="panel large">
+            <div class="eyebrow">Données utilisées</div>
+            <h2>Une parcelle découpée en cellules</h2>
+
+            <p>
+              La parcelle étudiée a été découpée en <strong>400 cellules</strong> de
+              <strong>5 mètres par 5 mètres</strong>. Pour chaque cellule, plusieurs variables
+              écologiques ont été rassemblées.
+            </p>
+
+            <div class="grid-2">
+              <article class="card dark-panel">
+                <h3>Variables écologiques</h3>
+                <ul>
+                  <li>Altitude</li>
+                  <li>Ensoleillement</li>
+                  <li>Densité du couvert végétal</li>
+                  <li>Abondance florale</li>
+                  <li>Présence de ressources de nidification</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <h3>Sources mobilisées</h3>
+                <p>
+                  Les données provenaient de plusieurs sources complémentaires :
+                  relevés terrain, Google Earth, images satellites et traitements spatiaux.
+                </p>
+
+                <div class="tag-list">
+                  <span class="tag">Relevés terrain</span>
+                  <span class="tag">Google Earth</span>
+                  <span class="tag">Images satellites</span>
+                  <span class="tag">QGIS</span>
+                  <span class="tag">Excel</span>
+                </div>
+              </article>
+            </div>
+          </article>
+
+          <article id="demarche" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche de structuration</h2>
+
+            <ol class="step-list">
+              <li>Rassembler les informations écologiques disponibles pour chaque cellule de la parcelle.</li>
+              <li>Organiser les données dans Excel sous forme de matrices adaptées.</li>
+              <li>Construire un tableau de synthèse propre et exploitable.</li>
+              <li>Utiliser R pour transformer les matrices en objets Raster.</li>
+              <li>Exploiter QGIS pour manipuler et visualiser les données spatiales.</li>
+              <li>Produire des visualisations permettant de comparer les paramètres environnementaux.</li>
+            </ol>
+          </article>
+
+          <article id="visualisation" class="panel large dark-panel">
+            <div class="eyebrow">Visualisation spatiale</div>
+            <h2>Représenter le terrain</h2>
+
+            <p>
+              Les matrices produites ont permis de créer des objets spatiaux exploitables.
+              Les visualisations servent à observer la répartition des paramètres environnementaux
+              et à faciliter la lecture écologique de la parcelle.
+            </p>
+
+            <figure class="visual">
+              <img src="inrae.png" alt="Visualisations spatiales du projet INRAE">
+              <figcaption>
+                Visualisations spatiales produites pour représenter les paramètres environnementaux
+                de la parcelle étudiée.
+              </figcaption>
+            </figure>
+          </article>
+
+          <div class="grid-2" id="resultats">
+            <article class="panel dark-panel">
+              <div class="eyebrow">Résultat principal</div>
+              <h2>400 cellules analysées</h2>
+              <p>
+                Le projet a abouti à une base plus claire, mieux structurée et exploitable
+                pour l’analyse écologique des microhabitats.
+              </p>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Apports concrets</div>
+              <h2>Une base exploitable</h2>
+
+              <div class="metric-list">
+                <div class="metric-line">
+                  <span>Données organisées</span>
+                  <strong>matrices</strong>
+                </div>
+
+                <div class="metric-line">
+                  <span>Lecture spatiale</span>
+                  <strong>raster</strong>
+                </div>
+
+                <div class="metric-line">
+                  <span>Parcelle étudiée</span>
+                  <strong>1 ha</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel large">
+            <div class="eyebrow">Résultats détaillés</div>
+            <h2>Ce que le projet a produit</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Données structurées</h3>
+                <p>
+                  Les informations dispersées ont été organisées sous forme de matrices cohérentes,
+                  facilitant les analyses ultérieures.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Visualisations spatiales</h3>
+                <p>
+                  Les objets Raster ont permis de visualiser les paramètres écologiques
+                  directement sur la parcelle étudiée.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Lecture écologique</h3>
+                <p>
+                  Le travail a facilité la compréhension des conditions environnementales
+                  susceptibles d’influencer les microhabitats de l’espèce.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="outils">
+            <article class="panel">
+              <div class="eyebrow">Outils mobilisés</div>
+              <h2>Techniques</h2>
+
+              <div class="tag-list">
+                <span class="tag">Excel</span>
+                <span class="tag">R</span>
+                <span class="tag">QGIS</span>
+                <span class="tag">Raster</span>
+                <span class="tag">Google Earth</span>
+                <span class="tag">Images satellites</span>
+                <span class="tag">Matrices</span>
+                <span class="tag">Données spatiales</span>
+              </div>
+            </article>
+
+            <article class="panel dark-panel">
+              <div class="eyebrow">Compétence BUT</div>
+              <h2>Traiter</h2>
+
+              <p>
+                Ce projet met surtout en avant la capacité à préparer, structurer,
+                nettoyer et transformer des données brutes pour les rendre exploitables.
+              </p>
+            </article>
+          </div>
+
+          <article id="competences" class="panel large">
+            <div class="eyebrow">Compétences développées</div>
+            <h2>Savoir-faire mobilisés</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Rigueur</h3>
+                <p>
+                  Le travail m’a appris à être précis dans la structuration des données
+                  et dans la construction des matrices.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Autonomie</h3>
+                <p>
+                  J’ai dû manipuler différents outils et sources de données pour produire
+                  un résultat cohérent.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Impact concret</h3>
+                <p>
+                  Le projet relie traitement de données, visualisation spatiale
+                  et problématique écologique réelle.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan personnel</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Cette expérience m’a permis de mieux comprendre l’importance du traitement
+              des données en amont. Dans un contexte scientifique, une donnée mal structurée
+              limite rapidement l’analyse.
+            </p>
+
+            <p>
+              Ce projet m’a aussi permis de progresser sur Excel, R, QGIS et la manipulation
+              de données spatiales, tout en travaillant sur un sujet concret lié à l’écologie.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="base-donnees-veterinaire.html">← Base de données vétérinaire</a>
+              <a class="btn dark" href="series-temporelles-no2.html">Série temporelle NO₂ →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id], div[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+  </script>
+</body>
+</html>

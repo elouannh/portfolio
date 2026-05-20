@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Base de données vétérinaire : modélisation relationnelle · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      color: var(--text);
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: auto;
+      padding: clamp(28px, 4vw, 58px) 0 clamp(34px, 4vw, 62px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 350px);
+      gap: clamp(20px, 3vw, 42px);
+      align-items: start;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .project-hero::after {
+      content: "";
+      position: absolute;
+      right: 1%;
+      bottom: 13%;
+      width: 230px;
+      height: 230px;
+      background: radial-gradient(circle, rgba(47,47,47,.18) 2px, transparent 3px);
+      background-size: 22px 22px;
+      opacity: .28;
+      z-index: -1;
+    }
+
+    .hero-content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2rem, 3.8vw, 4.25rem);
+      line-height: .96;
+      letter-spacing: -.048em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      color: #111;
+      overflow-wrap: break-word;
+    }
+
+    h1 span { display: block; }
+
+    h2 {
+      font-size: clamp(1.7rem, 3.2vw, 3.25rem);
+      line-height: 1;
+      letter-spacing: -.045em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+      overflow-wrap: break-word;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 26px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 370px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .chips,
+    .tool-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips { margin: 0 0 18px; }
+
+    .chip,
+    .tool-grid span {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .section {
+      padding: clamp(46px, 6vw, 70px) 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: clamp(18px, 2.5vw, 24px);
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+      min-width: 0;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(22px, 4vw, 38px);
+      overflow: hidden;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .visual {
+      margin-top: 24px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+    }
+
+    .visual img {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .visual figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel > h2,
+    .dark-panel > h3,
+    .dark-panel > p,
+    .dark-panel > ul,
+    .dark-panel > ol,
+    .dark-panel > li,
+    .dark-panel > .eyebrow + h2 {
+      color: #fff;
+    }
+
+    .dark-panel p {
+      color: rgba(255,255,255,.82);
+    }
+
+    .dark-panel .card {
+      background: rgba(255,255,255,.94);
+      color: var(--text);
+    }
+
+    .dark-panel .card h3 {
+      color: var(--text);
+    }
+
+    .dark-panel .card p {
+      color: #4a4a4a;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .schema-box {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(255,255,255,.24);
+      color: var(--text);
+      font-weight: 900;
+      text-align: center;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dark-panel .schema-box {
+      background: rgba(255,255,255,.92);
+      color: var(--text);
+      border-color: rgba(255,255,255,.28);
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1350px) {
+      main {
+        width: min(1280px, calc(100% - 48px)) !important;
+      }
+
+      .site-header {
+        width: min(1280px, calc(100% - 48px)) !important;
+      }
+
+      .project-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 330px) !important;
+        gap: 28px !important;
+      }
+
+      .hero-card {
+        max-width: 330px !important;
+        justify-self: end !important;
+      }
+
+      .project-hero::before {
+        display: block !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 52% !important;
+        right: calc((50vw - 50%) * -1) !important;
+        width: auto !important;
+        height: auto !important;
+        border-radius: 42px 0 0 42px !important;
+        opacity: .65 !important;
+      }
+
+      h1 {
+        font-size: clamp(2.1rem, 3.15vw, 3.65rem) !important;
+      }
+
+      .lead {
+        font-size: .98rem !important;
+        max-width: 680px !important;
+      }
+
+      .hero-mini {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+
+    @media (max-width: 1050px) {
+      .project-hero {
+        grid-template-columns: 1fr !important;
+      }
+
+      .hero-card {
+        max-width: 100% !important;
+        justify-self: stretch !important;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto !important;
+        width: 90vw !important;
+        height: 28% !important;
+        border-radius: 42px 0 0 42px !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero {
+        padding-top: 32px;
+      }
+
+      .project-hero::after { display: none; }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      h1 {
+        font-size: clamp(2.25rem, 8vw, 4rem);
+      }
+
+      h2 {
+        font-size: clamp(1.9rem, 7vw, 3rem);
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 30px 0 42px;
+        gap: 22px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2rem, 9vw, 3.4rem);
+        letter-spacing: -.04em;
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 8vw, 2.75rem);
+        letter-spacing: -.035em;
+      }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .grid,
+      .grid-2,
+      .stats,
+      .schema-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 46px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 20px;
+      }
+
+      .schema-box {
+        padding: 14px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+
+    @media (max-width: 420px) {
+      main { width: calc(100% - 18px); }
+
+      h1 {
+        font-size: clamp(1.8rem, 11vw, 2.7rem);
+      }
+
+      h2 {
+        font-size: clamp(1.55rem, 9vw, 2.25rem);
+      }
+
+      .panel,
+      .card,
+      .hero-card {
+        padding: 18px;
+      }
+
+      .step-list li {
+        padding: 16px 16px 16px 56px;
+      }
+    }
+    /* =========================
+       PATCH FINAL HERO RESPONSIVE
+       À garder tout en bas du CSS
+    ========================= */
+
+    /* Grand écran fixe : le hero occupe le premier écran */
+    @media (min-width: 1351px) and (min-height: 820px) {
+      .project-hero {
+        min-height: calc(100vh - 96px) !important;
+        padding-top: clamp(54px, 7vh, 92px) !important;
+        padding-bottom: clamp(54px, 7vh, 92px) !important;
+        align-items: center !important;
+      }
+    }
+
+    /* Grand écran mais hauteur moyenne : on garde le hero visible sans trop l'étirer */
+    @media (min-width: 1351px) and (max-height: 819px) {
+      .project-hero {
+        min-height: calc(100vh - 82px) !important;
+        padding-top: 34px !important;
+        padding-bottom: 34px !important;
+        align-items: center !important;
+      }
+
+      h1 {
+        font-size: clamp(2.3rem, 3.5vw, 4rem) !important;
+      }
+    }
+
+    /* Petit PC portable : on garde deux colonnes, mais compact */
+    @media (max-width: 1350px) and (min-width: 1051px) {
+      main,
+      .site-header {
+        width: min(1280px, calc(100% - 48px)) !important;
+      }
+
+      .project-hero {
+        min-height: auto !important;
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 330px) !important;
+        gap: 28px !important;
+        padding: 28px 0 38px !important;
+        align-items: start !important;
+      }
+
+      .hero-card {
+        max-width: 330px !important;
+        justify-self: end !important;
+      }
+
+      h1 {
+        font-size: clamp(2.1rem, 3.15vw, 3.65rem) !important;
+      }
+
+      .lead {
+        font-size: .98rem !important;
+        max-width: 680px !important;
+      }
+
+      .hero-mini {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+
+    /* Tablette et petits écrans : passage en colonne */
+    @media (max-width: 1050px) {
+      .project-hero {
+        min-height: auto !important;
+        grid-template-columns: 1fr !important;
+        padding: 32px 0 44px !important;
+      }
+
+      .hero-card {
+        max-width: 100% !important;
+        justify-self: stretch !important;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto !important;
+        width: 90vw !important;
+        height: 28% !important;
+        border-radius: 42px 0 0 42px !important;
+        opacity: .65 !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px)) !important;
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout,
+      .grid,
+      .grid-2,
+      .stats,
+      .hero-mini {
+        grid-template-columns: 1fr !important;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 8vw, 3.6rem) !important;
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 7vw, 2.65rem) !important;
+      }
+
+      .toc {
+        position: static !important;
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: calc(100% - 24px) !important;
+      }
+
+      .project-hero::before,
+      .project-hero::after {
+        display: none !important;
+      }
+
+      .project-hero {
+        padding: 30px 0 42px !important;
+      }
+
+      h1 {
+        font-size: clamp(1.85rem, 9vw, 3rem) !important;
+      }
+
+      h2 {
+        font-size: clamp(1.55rem, 8vw, 2.25rem) !important;
+      }
+
+      .panel,
+      .card,
+      .hero-card {
+        padding: 20px !important;
+        border-radius: 22px !important;
+      }
+
+      .schema-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    @media (max-width: 420px) {
+      main {
+        width: calc(100% - 18px) !important;
+      }
+
+      h1 {
+        font-size: clamp(1.65rem, 10vw, 2.45rem) !important;
+      }
+
+      h2 {
+        font-size: clamp(1.4rem, 8vw, 2rem) !important;
+      }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Traiter · Projet data</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Base de données</span>
+          <span>vétérinaire</span>
+        </h1>
+
+        <p class="lead">
+          Passer d’un grand tableau Excel à une base SQL structurée, relationnelle
+          et facilement interrogeable.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#demarche">Voir la démarche</a>
+          <a class="btn" href="#resultats">Voir les résultats</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Source</strong>
+            Tableau Excel vétérinaire.
+          </div>
+          <div class="mini-item">
+            <strong>Objectif</strong>
+            Structurer les données.
+          </div>
+          <div class="mini-item">
+            <strong>Base</strong>
+            PostgreSQL.
+          </div>
+          <div class="mini-item">
+            <strong>Sortie</strong>
+            Requêtes SQL fiables.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">01</div>
+
+        <p>
+          Un projet de structuration de données : transformer un fichier Excel unique en plusieurs
+          tables relationnelles connectées par des clés primaires et étrangères.
+        </p>
+
+        <div class="chips">
+          <span class="chip">SQL</span>
+          <span class="chip">Modèle relationnel</span>
+          <span class="chip">PostgreSQL</span>
+          <span class="chip">RMarkdown</span>
+          <span class="chip">Excel</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>7</strong>
+            <span>tables</span>
+          </div>
+          <div class="stat">
+            <strong>SQL</strong>
+            <span>requêtes</span>
+          </div>
+          <div class="stat">
+            <strong>PK</strong>
+            <span>clés primaires</span>
+          </div>
+          <div class="stat">
+            <strong>FK</strong>
+            <span>clés étrangères</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette page reprend l’identité graphique du portfolio : fond clair, cartes arrondies,
+          typographie forte, boutons en pilule et mise en page responsive.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#resume">Résumé</a>
+          <a href="#contexte">Contexte</a>
+          <a href="#objectif">Objectif</a>
+          <a href="#demarche">Démarche</a>
+          <a href="#outils">Outils</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#apports">Apports</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="resume" class="panel large">
+            <div class="eyebrow">Vue d’ensemble</div>
+            <h2>Ce que raconte le projet</h2>
+
+            <p>
+              Ce projet consistait à découper un fichier Excel vétérinaire en plusieurs tables
+              relationnelles, à créer un schéma clair puis à charger les données dans une base SQL.
+            </p>
+
+            <p>
+              Le but était de rendre les données plus propres, plus fiables et plus faciles à interroger.
+            </p>
+
+            <figure class="visual">
+              <img src="../assets/img/page05_img1.png" alt="Visualisation du projet de base vétérinaire">
+              <figcaption>
+                Visualisation issue du projet, utilisée pour illustrer la démarche et les résultats.
+              </figcaption>
+            </figure>
+          </article>
+
+          <article id="contexte" class="panel large">
+            <div class="eyebrow">Contexte</div>
+            <h2>Un tableau unique difficile à exploiter</h2>
+
+            <p>
+              La base initiale contenait toutes les informations dans un seul grand tableau : animaux,
+              propriétaires, visites, races, couleurs ou genres. Cette structure rendait les requêtes
+              difficiles et peu maintenables.
+            </p>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Redondances</h3>
+                <p>Les mêmes informations pouvaient être répétées plusieurs fois dans le fichier.</p>
+              </article>
+
+              <article class="card">
+                <h3>Lisibilité faible</h3>
+                <p>Le tableau global mélangeait plusieurs types d’informations différentes.</p>
+              </article>
+
+              <article class="card">
+                <h3>Requêtes complexes</h3>
+                <p>Sans structure relationnelle, extraire une information précise devenait plus difficile.</p>
+              </article>
+            </div>
+          </article>
+
+          <article id="objectif" class="panel large dark-panel">
+            <div class="eyebrow">Objectif</div>
+            <h2>Construire une base relationnelle propre</h2>
+
+            <p>
+              L’objectif était de concevoir une base relationnelle claire, d’éviter les redondances
+              et de permettre des requêtes SQL plus simples, plus rapides et plus fiables.
+            </p>
+
+            <div class="schema-grid">
+              <div class="schema-box">animal</div>
+              <div class="schema-box">propriétaire</div>
+              <div class="schema-box">visite</div>
+              <div class="schema-box">race</div>
+              <div class="schema-box">espèce</div>
+              <div class="schema-box">couleur</div>
+              <div class="schema-box">genre</div>
+            </div>
+          </article>
+
+          <article id="demarche" class="panel large">
+            <div class="eyebrow">Démarche suivie</div>
+            <h2>Du fichier Excel à la base SQL</h2>
+
+            <ol class="step-list">
+              <li>Analyse du tableau initial pour identifier les entités importantes.</li>
+              <li>Découpage en tables distinctes : animal, propriétaire, visite, race, espèce, couleur, genre.</li>
+              <li>Création d’un schéma relationnel avec clés primaires et clés étrangères.</li>
+              <li>Création des tables sur phpPgAdmin avec des commandes SQL.</li>
+              <li>Import des données à partir d’Excel via RMarkdown.</li>
+              <li>Réalisation de requêtes SQL pour répondre à des besoins précis.</li>
+            </ol>
+          </article>
+
+          <div class="grid-2">
+            <article id="outils" class="panel">
+              <div class="eyebrow">Outils mobilisés</div>
+              <h2>Logiciels</h2>
+
+              <div class="tool-grid">
+                <span>Excel</span>
+                <span>SQL</span>
+                <span>phpPgAdmin</span>
+                <span>PostgreSQL</span>
+                <span>RMarkdown</span>
+              </div>
+            </article>
+
+            <article id="resultats" class="panel">
+              <div class="eyebrow">Résultats obtenus</div>
+              <h2>Sorties</h2>
+
+              <ul>
+                <li>Une base relationnelle plus lisible et robuste.</li>
+                <li>Un schéma clair reliant les tables entre elles.</li>
+                <li>Des requêtes plus efficaces pour extraire des animaux ou visites spécifiques.</li>
+              </ul>
+            </article>
+          </div>
+
+          <article id="apports" class="panel large dark-panel">
+            <div class="eyebrow">Apports</div>
+            <h2>Ce que ce projet valorise</h2>
+
+            <p>
+              Le projet valorise une compétence très recherchée : structurer correctement l’information
+              avant de l’exploiter. Il combine modélisation, SQL et manipulation de données.
+            </p>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Modéliser</h3>
+                <p>Identifier les entités et leurs relations.</p>
+              </article>
+
+              <article class="card">
+                <h3>Traiter</h3>
+                <p>Nettoyer et organiser les données avant l’import.</p>
+              </article>
+
+              <article class="card">
+                <h3>Interroger</h3>
+                <p>Utiliser SQL pour extraire des informations fiables.</p>
+              </article>
+            </div>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="sondage-immobilier.html">
+                ← Sondage immobilier
+              </a>
+
+              <a class="btn dark" href="donnees-ecologiques-inrae.html">
+                Données écologiques INRAE →
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+  </script>
+</body>
+</html>

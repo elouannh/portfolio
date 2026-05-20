@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exploration multivariée Forza · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(32px, 4vw, 58px) 0 clamp(34px, 4vw, 62px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4vw, 48px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .hero-content { min-width: 0; }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.4rem, 3.8vw, 4.35rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: #111;
+    }
+
+    h1 span { display: block; }
+
+    h2 {
+      font-size: clamp(2rem, 3.2vw, 3.4rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+      text-align: center;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 30px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 360px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .chips,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips { margin: 0 0 18px; }
+
+    .chip,
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .dark-panel .chip,
+    .dark-panel .tag {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric-card span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+    }
+
+    .metric-card strong {
+      display: block;
+      color: var(--text);
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      line-height: 1;
+      letter-spacing: -.04em;
+      margin-bottom: 10px;
+    }
+
+    .metric-card small {
+      display: block;
+      color: #4a4a4a;
+      font-weight: 700;
+    }
+
+    .metric-card.best {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .metric-card.best span,
+    .metric-card.best strong,
+    .metric-card.best small {
+      color: #fff;
+    }
+
+    .visual {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-top: 20px;
+    }
+
+    .visual img {
+      width: 100%;
+      display: block;
+      border-radius: 18px;
+    }
+
+    .visual figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 12px;
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 32px;
+      }
+
+      .hero-card {
+        max-width: 330px;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+      }
+
+      .hero-mini {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 850px) and (min-width: 901px) {
+      .project-hero {
+        padding: 24px 0 32px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 30px;
+      }
+
+      .crumb {
+        margin-bottom: 12px;
+        padding: 7px 12px;
+      }
+
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2.3rem, 3.8vw, 3.7rem);
+        margin-bottom: 14px;
+      }
+
+      .lead {
+        font-size: .9rem;
+        line-height: 1.42;
+        margin-bottom: 14px;
+      }
+
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+
+      .hero-card {
+        max-width: 320px;
+        padding: 14px;
+      }
+
+      .project-number {
+        font-size: 4.2rem;
+        margin-bottom: 10px;
+      }
+
+      .hero-card p {
+        font-size: .88rem;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
+
+      .chip {
+        padding: 5px 9px;
+        font-size: .68rem;
+      }
+
+      .stats {
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .stat {
+        padding: 8px 5px;
+      }
+
+      .stat strong {
+        font-size: 1.05rem;
+      }
+
+      .stat span {
+        font-size: .55rem;
+      }
+
+      .section {
+        padding: 52px 0;
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero {
+        min-height: auto;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto;
+        width: 90vw;
+        height: 34%;
+        border-radius: 42px 0 0 42px;
+        opacity: .7;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid,
+      .grid-2,
+      .metric-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 38px 0 48px;
+        gap: 24px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 { font-size: clamp(2rem, 10vw, 3rem); }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 54px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Valoriser · Analyse multivariée</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Exploration</span>
+          <span>multivariée</span>
+          <span>Forza</span>
+        </h1>
+
+        <p class="lead">
+          Analyse exploratoire du jeu de données Forza Horizon afin de résumer l’information,
+          repérer des oppositions entre variables et faire émerger des profils types de véhicules.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#resultats">Voir les résultats</a>
+          <a class="btn" href="#methodologie">Comprendre la méthode</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Données</strong>
+            Véhicules Forza Horizon.
+          </div>
+
+          <div class="mini-item">
+            <strong>Méthodes</strong>
+            ACP, AFC, classification.
+          </div>
+
+          <div class="mini-item">
+            <strong>Outils</strong>
+            R et SAS.
+          </div>
+
+          <div class="mini-item">
+            <strong>Objectif</strong>
+            Identifier des profils.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">07</div>
+
+        <p>
+          Un projet de valorisation statistique : transformer une base riche en variables techniques
+          en résultats lisibles, interprétables et visuellement exploitables.
+        </p>
+
+        <div class="chips">
+          <span class="chip">R</span>
+          <span class="chip">SAS</span>
+          <span class="chip">ACP</span>
+          <span class="chip">AFC</span>
+          <span class="chip">Clustering</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>ACP</strong>
+            <span>quantitatif</span>
+          </div>
+
+          <div class="stat">
+            <strong>AFC</strong>
+            <span>qualitatif</span>
+          </div>
+
+          <div class="stat">
+            <strong>Ward</strong>
+            <span>classification</span>
+          </div>
+
+          <div class="stat">
+            <strong>R/SAS</strong>
+            <span>outils</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette page présente une analyse statistique multivariée : réduction de dimension,
+          interprétation d’axes, analyse de correspondances et création de groupes de véhicules.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#resume">Résumé</a>
+          <a href="#contexte">Contexte</a>
+          <a href="#objectif">Objectif</a>
+          <a href="#methodologie">Démarche</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#visualisation">Visualisation</a>
+          <a href="#outils">Outils</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="resume" class="panel large">
+            <div class="eyebrow">Vue d’ensemble</div>
+            <h2>Faire parler une base multivariée</h2>
+
+            <p>
+              Le projet repose sur une analyse exploratoire multivariée du jeu de données Forza Horizon.
+              La base contient de nombreuses informations techniques sur des véhicules : puissance,
+              poids, transmission, maniabilité, type de véhicule ou classe de performance.
+            </p>
+
+            <p>
+              L’enjeu était de transformer ces nombreuses variables en une lecture synthétique :
+              quels véhicules se ressemblent, quelles variables structurent la base, et quels profils
+              peuvent être identifiés.
+            </p>
+          </article>
+
+          <article id="contexte" class="panel large">
+            <div class="eyebrow">Contexte</div>
+            <h2>Une base riche en variables</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Variables quantitatives</h3>
+                <p>
+                  Elles décrivent les performances et les caractéristiques techniques des véhicules.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Variables qualitatives</h3>
+                <p>
+                  Elles permettent d’étudier les correspondances entre types de véhicules,
+                  transmissions ou classes de performance.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Objectif statistique</h3>
+                <p>
+                  Résumer l’information sans perdre la logique globale du jeu de données.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif du projet</div>
+            <h2>Identifier des profils types</h2>
+
+            <p>
+              L’objectif était de résumer l’information, repérer des oppositions entre variables
+              et créer des groupes de véhicules cohérents.
+            </p>
+
+            <div class="grid-2">
+              <article class="card dark-panel">
+                <h3>Ce que l’analyse cherche à montrer</h3>
+                <ul>
+                  <li>Les grands axes qui structurent les véhicules.</li>
+                  <li>Les liens entre catégories qualitatives.</li>
+                  <li>Les groupes de véhicules aux profils similaires.</li>
+                </ul>
+              </article>
+
+              <article class="card">
+                <h3>Lecture attendue</h3>
+                <p>
+                  Le projet doit aider à comprendre la base de données en dépassant la simple lecture
+                  variable par variable, grâce à des méthodes statistiques de synthèse.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="methodologie" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche en plusieurs étapes</h2>
+
+            <ol class="step-list">
+              <li>Réalisation d’une ACP sur les variables quantitatives.</li>
+              <li>Interprétation des axes principaux : performance routière et poids / tout-terrain.</li>
+              <li>Réalisation d’une AFC sur les variables qualitatives.</li>
+              <li>Étude des correspondances entre catégories comme hypercars, classe S2 ou transmissions intégrales.</li>
+              <li>Classification hiérarchique pour créer des clusters de véhicules.</li>
+              <li>Rédaction d’un rapport structuré avec visualisations et interprétations.</li>
+            </ol>
+          </article>
+
+          <div class="grid-2" id="resultats">
+            <article class="panel dark-panel">
+              <div class="eyebrow">Résultat principal</div>
+              <h2>Profils de véhicules</h2>
+              <p>
+                Les analyses ont permis de faire émerger des profils types et de mieux comprendre
+                les oppositions entre performances, poids, comportement routier et caractéristiques
+                qualitatives.
+              </p>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Lecture statistique</div>
+              <h2>Synthèse</h2>
+
+              <div class="metric-cards">
+                <div class="metric-card best">
+                  <span>ACP</span>
+                  <strong>Axes</strong>
+                  <small>Performance et caractéristiques techniques</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>AFC</span>
+                  <strong>Liens</strong>
+                  <small>Correspondances entre catégories</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>Classification</span>
+                  <strong>Groupes</strong>
+                  <small>Profils types de véhicules</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>Valorisation</span>
+                  <strong>Rapport</strong>
+                  <small>Résultats structurés et lisibles</small>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel large">
+            <div class="eyebrow">Résultats détaillés</div>
+            <h2>Ce que l’analyse a permis d’obtenir</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Axes d’analyse</h3>
+                <p>
+                  L’ACP a permis de synthétiser les variables quantitatives autour d’oppositions
+                  liées aux performances et aux caractéristiques techniques.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Correspondances</h3>
+                <p>
+                  L’AFC a mis en évidence des rapprochements entre certaines catégories de véhicules,
+                  de classes de performance et de transmissions.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Profils types</h3>
+                <p>
+                  La classification a facilité la lecture du jeu de données en regroupant les véhicules
+                  selon des profils cohérents.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="visualisation" class="panel large">
+            <div class="eyebrow">Visualisation</div>
+            <h2>Illustrer les résultats</h2>
+
+            <p>
+              Les visualisations produites permettent de rendre les résultats plus lisibles :
+              plans factoriels, interprétation des axes, correspondances entre catégories et groupes issus
+              de la classification.
+            </p>
+
+            <figure class="visual">
+              <img src="../assets/img/page13_img1.png" alt="Visualisation du projet Forza">
+              <figcaption>
+                Visualisation issue du projet, utilisée pour illustrer la démarche et les résultats.
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Difficultés rencontrées</div>
+            <h2>Les points techniques</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Interpréter les axes</h3>
+                <p>
+                  Les axes factoriels demandent une lecture attentive des variables contributives
+                  pour éviter une interprétation trop rapide.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Relier quantitatif et qualitatif</h3>
+                <p>
+                  L’enjeu était de faire dialoguer les résultats de l’ACP et ceux de l’AFC.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Choisir les groupes</h3>
+                <p>
+                  La classification doit rester lisible : trop de groupes rend l’analyse difficile
+                  à expliquer, trop peu fait perdre de l’information.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Valoriser les résultats</h3>
+                <p>
+                  Il fallait transformer des sorties statistiques en interprétations compréhensibles
+                  dans un rapport clair.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="outils">
+            <article class="panel">
+              <div class="eyebrow">Outils mobilisés</div>
+              <h2>Techniques</h2>
+
+              <div class="tag-list">
+                <span class="tag">R</span>
+                <span class="tag">SAS</span>
+                <span class="tag">ACP</span>
+                <span class="tag">AFC</span>
+                <span class="tag">Classification hiérarchique</span>
+                <span class="tag">Visualisation</span>
+                <span class="tag">Analyse multivariée</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Compétences</div>
+              <h2>Savoir-faire</h2>
+
+              <div class="tag-list">
+                <span class="tag">Prétraitement</span>
+                <span class="tag">Réduction de dimension</span>
+                <span class="tag">Interprétation factorielle</span>
+                <span class="tag">Typologie</span>
+                <span class="tag">Communication statistique</span>
+                <span class="tag">Rapport structuré</span>
+              </div>
+            </article>
+          </div>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Ce projet met en avant une capacité à utiliser des méthodes statistiques avancées
+              pour transformer une base multivariée en résultats compréhensibles.
+            </p>
+
+            <p>
+              L’ACP, l’AFC et la classification ont permis de passer d’une base riche en variables
+              à une lecture plus synthétique, centrée sur les profils de véhicules et les relations
+              entre caractéristiques.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="dataviz-meteo-france.html">← Concours datavisualisation</a>
+              <a class="btn dark" href="sondage-immobilier.html">Sondage immobilier →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id], div[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+  </script>
+</body>
+</html>

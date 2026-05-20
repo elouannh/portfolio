@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sondage immobilier · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(32px, 4vw, 58px) 0 clamp(34px, 4vw, 62px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4vw, 48px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .hero-content { min-width: 0; }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.4rem, 3.8vw, 4.35rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: #111;
+    }
+
+    h1 span { display: block; }
+
+    h2 {
+      font-size: clamp(2rem, 3.8vw, 3.8rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+      text-align: center;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 30px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 360px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .chips,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips { margin: 0 0 18px; }
+
+    .chip,
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+    
+    .metric-card span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+    }
+    
+    .metric-card strong {
+      display: block;
+      color: var(--text);
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      line-height: 1;
+      letter-spacing: -.04em;
+      margin-bottom: 10px;
+    }
+    
+    .metric-card small {
+      display: block;
+      color: #4a4a4a;
+      font-weight: 700;
+    }
+    
+    .metric-card.best {
+      background: var(--dark);
+      color: #fff;
+    }
+    
+    .metric-card.best span,
+    .metric-card.best strong,
+    .metric-card.best small {
+      color: #fff;
+    }
+    
+    .metric-card.warning {
+      background: #eee1dc;
+    }
+    
+   #comparaison .dark-panel h2 {
+      font-size: clamp(2.3rem, 3vw, 3.2rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .dark-panel .chip,
+    .dark-panel .tag {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .metric-list,
+    .bar-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .metric-line,
+    .bar-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 16px;
+      font-weight: 800;
+    }
+
+    .metric-line strong {
+      color: var(--text);
+    }
+
+    .result-table-wrapper {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    .result-table th,
+    .result-table td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .result-table th {
+      background: var(--dark);
+      color: #fff;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .result-table td {
+      color: #4a4a4a;
+      font-weight: 700;
+    }
+
+    .result-table .best-row {
+      background: var(--surface-soft);
+    }
+
+    .result-table .bad-row {
+      background: #eee1dc;
+    }
+
+    .result-table .best-row td:first-child,
+    .result-table .bad-row td:first-child {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .bar-item {
+      padding: 18px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .bar-track {
+      height: 16px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(20,20,20,.05);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--dark);
+      border-radius: 999px;
+    }
+
+    .visual {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-top: 20px;
+    }
+
+    .visual img {
+      width: 100%;
+      display: block;
+      border-radius: 18px;
+    }
+
+    .visual figcaption {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: 12px;
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 32px;
+      }
+
+      .hero-card {
+        max-width: 330px;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+      }
+
+      .hero-mini {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 850px) and (min-width: 901px) {
+      .project-hero {
+        padding: 24px 0 32px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 30px;
+      }
+
+      .crumb {
+        margin-bottom: 12px;
+        padding: 7px 12px;
+      }
+
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2.3rem, 3.8vw, 3.7rem);
+        margin-bottom: 14px;
+      }
+
+      .lead {
+        font-size: .9rem;
+        line-height: 1.42;
+        margin-bottom: 14px;
+      }
+
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+
+      .hero-card {
+        max-width: 320px;
+        padding: 14px;
+      }
+
+      .project-number {
+        font-size: 4.2rem;
+        margin-bottom: 10px;
+      }
+
+      .hero-card p {
+        font-size: .88rem;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
+
+      .chip {
+        padding: 5px 9px;
+        font-size: .68rem;
+      }
+
+      .stats {
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .stat {
+        padding: 8px 5px;
+      }
+
+      .stat strong {
+        font-size: 1.05rem;
+      }
+
+      .stat span {
+        font-size: .55rem;
+      }
+
+      .section {
+        padding: 52px 0;
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero {
+        min-height: auto;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto;
+        width: 90vw;
+        height: 34%;
+        border-radius: 42px 0 0 42px;
+        opacity: .7;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 38px 0 48px;
+        gap: 24px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 { font-size: clamp(2rem, 10vw, 3rem); }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 54px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Modéliser · Projet sondage</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Sondage</span>
+          <span>immobilier</span>
+          <span>& redressement</span>
+        </h1>
+
+        <p class="lead">
+          Étude de transactions immobilières de 2019 à 2021 afin d’estimer le ratio moyen
+          entre le montant de vente et la valeur estimée du bien, puis de comparer plusieurs
+          méthodes d’échantillonnage.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#resultats">Voir les résultats</a>
+          <a class="btn" href="#methodologie">Comprendre la méthode</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Données</strong>
+            Ventes immobilières 2019-2021.
+          </div>
+
+          <div class="mini-item">
+            <strong>Base</strong>
+            13 137 observations.
+          </div>
+
+          <div class="mini-item">
+            <strong>Simulation</strong>
+            1000 répétitions.
+          </div>
+
+          <div class="mini-item">
+            <strong>Cible</strong>
+            Ratio de vente.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">08</div>
+
+        <p>
+          Un projet de modélisation statistique appliquée au sondage, avec comparaison
+          entre SAS, stratification, allocation optimale, redressement et pondération.
+        </p>
+
+        <div class="chips">
+          <span class="chip">Sondage</span>
+          <span class="chip">R</span>
+          <span class="chip">Stratification</span>
+          <span class="chip">Redressement</span>
+          <span class="chip">Pondération</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>0,647</strong>
+            <span>ratio réel</span>
+          </div>
+
+          <div class="stat">
+            <strong>95%</strong>
+            <span>confiance</span>
+          </div>
+
+          <div class="stat">
+            <strong>5</strong>
+            <span>types</span>
+          </div>
+
+          <div class="stat">
+            <strong>4</strong>
+            <span>quartiles</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette fiche présente une démarche de sondage statistique : préparation des données,
+          choix des plans d’échantillonnage, simulations, comparaison des variances et interprétation.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#objectif">Objectif</a>
+          <a href="#methodologie">Méthode</a>
+          <a href="#methodes">Méthodes</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#comparaison">Comparaison</a>
+          <a href="#difficultes">Difficultés</a>
+          <a href="#outils">Outils</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif du projet</div>
+            <h2>Estimer un ratio moyen fiable</h2>
+
+            <p>
+              Le projet vise à estimer le ratio moyen des ventes immobilières, c’est-à-dire
+              le rapport entre le montant de vente et la valeur estimée du bien.
+            </p>
+
+            <p>
+              Cette estimation permet de mesurer la rentabilité des transactions et d’analyser
+              les différences selon le type de résidence, la valeur estimée ou encore la méthode
+              statistique utilisée.
+            </p>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Indicateur étudié</h3>
+                <p>
+                  Le ratio de vente compare le montant réellement vendu à la valeur estimée du bien.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Objectif statistique</h3>
+                <p>
+                  Obtenir une estimation proche de la valeur réelle avec une variance faible.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Enjeu</h3>
+                <p>
+                  Comprendre comment la méthode de sondage influence la précision de l’estimation.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="methodologie" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche par simulation</h2>
+
+            <ol class="step-list">
+              <li>Nettoyage de la base immobilière et suppression des valeurs incohérentes.</li>
+              <li>Définition du ratio de vente comme variable principale d’étude.</li>
+              <li>Mise en place d’un sondage aléatoire simple comme méthode de référence.</li>
+              <li>Construction de plans stratifiés selon le type de résidence et la valeur estimée.</li>
+              <li>Application de méthodes de redressement et de pondération.</li>
+              <li>Simulation sur 1000 répétitions pour comparer stabilité, moyenne et variance.</li>
+            </ol>
+          </article>
+
+          <article id="methodes" class="panel large">
+            <div class="eyebrow">Méthodes étudiées</div>
+            <h2>Comparer plusieurs plans de sondage</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>SAS</h3>
+                <p>
+                  Méthode simple et robuste, utilisée comme référence pour estimer le ratio moyen.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Stratification</h3>
+                <p>
+                  Découpage de la population selon le type de résidence ou la valeur estimée du bien.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Redressement</h3>
+                <p>
+                  Ajustement post-stratifié permettant de mieux représenter la population réelle.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Allocation optimale</h3>
+                <p>
+                  Répartition de l’échantillon pour réduire la variance selon les strates.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Pondération</h3>
+                <p>
+                  Estimation pondérée selon les probabilités d’inclusion liées au montant de vente.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Simulation</h3>
+                <p>
+                  Les méthodes ont été répétées 1000 fois pour comparer leur stabilité.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="resultats" class="panel large dark-panel">
+            <div class="eyebrow">Résultats globaux</div>
+            <h2>Le redressement se distingue</h2>
+
+            <p>
+              La valeur théorique du ratio moyen est de 0,647071. Les meilleures méthodes
+              sont celles qui conservent une moyenne proche de cette valeur tout en réduisant la variance.
+            </p>
+
+            <div class="result-table-wrapper">
+              <table class="result-table">
+                <thead>
+                  <tr>
+                    <th>Méthode</th>
+                    <th>Moyenne</th>
+                    <th>Variance</th>
+                    <th>Réduction</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr>
+                    <td>Valeur théorique</td>
+                    <td>0,647071</td>
+                    <td>1,023527e-05</td>
+                    <td>Référence</td>
+                  </tr>
+
+                  <tr>
+                    <td>Approche SAS</td>
+                    <td>0,6468</td>
+                    <td>1,0492e-05</td>
+                    <td>+2,52%</td>
+                  </tr>
+
+                  <tr>
+                    <td>Allocation proportionnelle</td>
+                    <td>0,6469</td>
+                    <td>9,861e-06</td>
+                    <td>-0,82%</td>
+                  </tr>
+
+                  <tr>
+                    <td>Allocation optimale</td>
+                    <td>0,6469</td>
+                    <td>9,578e-06</td>
+                    <td>-7,25%</td>
+                  </tr>
+
+                  <tr class="best-row">
+                    <td>Redressement</td>
+                    <td>0,6469</td>
+                    <td>4,693e-06</td>
+                    <td>-54,15%</td>
+                  </tr>
+
+                  <tr class="bad-row">
+                    <td>Pondération</td>
+                    <td>0,6383</td>
+                    <td>2,744e-04</td>
+                    <td>+2076%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="grid-2" id="comparaison">
+            <article class="panel dark-panel">
+              <div class="eyebrow">Meilleure méthode</div>
+              <h2>Redressement</h2>
+              <p>
+                Le redressement obtient la variance la plus faible et conserve une moyenne très proche
+                du ratio réel. C’est donc la méthode la plus stable et la plus précise dans ce projet.
+              </p>
+            </article>
+          
+            <article class="panel">
+              <div class="eyebrow">Lecture chiffrée</div>
+              <h2>Variances</h2>
+          
+              <div class="metric-cards">
+                <div class="metric-card best">
+                  <span>Redressement</span>
+                  <strong>4,693e-06</strong>
+                  <small>variance la plus faible</small>
+                </div>
+          
+                <div class="metric-card">
+                  <span>Allocation optimale</span>
+                  <strong>9,578e-06</strong>
+                  <small>bonne précision</small>
+                </div>
+          
+                <div class="metric-card">
+                  <span>SAS</span>
+                  <strong>1,049e-05</strong>
+                  <small>méthode de référence</small>
+                </div>
+          
+                <div class="metric-card warning">
+                  <span>Pondération</span>
+                  <strong>2,744e-04</strong>
+                  <small>variance élevée</small>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel large">
+            <div class="eyebrow">Interprétation</div>
+            <h2>Ce que montrent les résultats</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Redressement efficace</h3>
+                <p>
+                  Il réduit fortement la variance tout en gardant une moyenne proche de la valeur réelle.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Stratification utile</h3>
+                <p>
+                  L’allocation optimale améliore la précision par rapport au sondage aléatoire simple.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Pondération instable</h3>
+                <p>
+                  La pondération donne une variance très élevée et une moyenne plus éloignée.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="difficultes" class="panel large">
+            <div class="eyebrow">Difficultés rencontrées</div>
+            <h2>Les points sensibles</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Nettoyage des données</h3>
+                <p>
+                  Il a fallu supprimer les ratios extrêmes et les valeurs manquantes pour éviter
+                  que des observations incohérentes influencent trop les estimations.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Choix des strates</h3>
+                <p>
+                  Les données pouvaient être stratifiées selon plusieurs critères. Il fallait choisir
+                  des variables pertinentes comme le type de résidence ou la valeur estimée.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Interprétation des variances</h3>
+                <p>
+                  Les moyennes obtenues étaient souvent très proches. La comparaison devait donc surtout
+                  se faire sur la variance et la stabilité des estimateurs.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Limites de la pondération</h3>
+                <p>
+                  Certains poids pouvaient amplifier fortement l’influence d’observations atypiques.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="outils">
+            <article class="panel">
+              <div class="eyebrow">Outils et méthodes</div>
+              <h2>Techniques</h2>
+
+              <div class="tag-list">
+                <span class="tag">R</span>
+                <span class="tag">Sondage aléatoire simple</span>
+                <span class="tag">Stratification</span>
+                <span class="tag">Allocation proportionnelle</span>
+                <span class="tag">Allocation optimale</span>
+                <span class="tag">Redressement</span>
+                <span class="tag">Pondération</span>
+                <span class="tag">Horvitz-Thompson</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Compétences</div>
+              <h2>Savoir-faire</h2>
+
+              <div class="tag-list">
+                <span class="tag">Échantillonnage</span>
+                <span class="tag">Simulation statistique</span>
+                <span class="tag">Analyse de variance</span>
+                <span class="tag">Nettoyage de données</span>
+                <span class="tag">Interprétation</span>
+                <span class="tag">Recommandations chiffrées</span>
+              </div>
+            </article>
+          </div>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Cette étude montre que le redressement est la méthode la plus performante
+              pour estimer le ratio moyen des ventes immobilières. Sa moyenne reste très proche
+              de la valeur réelle et sa variance est la plus faible.
+            </p>
+
+            <p>
+              La stratification améliore aussi la précision par rapport au SAS, surtout avec
+              l’allocation optimale. En revanche, la pondération est moins recommandée ici,
+              car elle présente une variance très élevée.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="exploration-forza-r-acp.html">← Exploration multivariée Forza</a>
+              <a class="btn dark" href="base-donnees-veterinaire.html">Etude de données vétérinaire →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id], div[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1791 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reconnaissance d’images géométriques · Elouann HENRY</title>
+
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f1f1ee;
+      --text: #151515;
+      --muted: #686868;
+      --dark: #2f2f2f;
+      --line: rgba(20,20,20,.09);
+      --line-strong: rgba(20,20,20,.14);
+      --chip: #ececea;
+      --shadow: 0 16px 40px rgba(0,0,0,.06);
+      --shadow-soft: 0 8px 22px rgba(0,0,0,.04);
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .site-header {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      letter-spacing: -1px;
+    }
+
+    .brand strong {
+      font-size: .95rem;
+      letter-spacing: .02em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav a {
+      font-size: .9rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: .2s ease;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .menu-btn {
+      display: none;
+      border: none;
+      background: var(--dark);
+      color: #fff;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      font-size: 1.25rem;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(var(--max), calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .project-hero {
+      position: relative;
+      min-height: calc(100vh - 96px);
+      padding: clamp(32px, 4vw, 58px) 0 clamp(34px, 4vw, 62px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+      gap: clamp(28px, 4vw, 48px);
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .project-hero::before {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      left: 50%;
+      right: calc((50vw - 50%) * -1);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,0)),
+        linear-gradient(135deg, #eeeeeb 0%, #dadad5 100%);
+      border-radius: 44px 0 0 44px;
+      z-index: -2;
+    }
+
+    .hero-content { min-width: 0; }
+
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: .2s ease;
+    }
+
+    .crumb:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e8e8e6;
+      border: 1px solid rgba(20,20,20,.07);
+      font-size: .72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #353535;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .hero-line {
+      width: 74px;
+      height: 1px;
+      background: rgba(20,20,20,.22);
+    }
+
+    h1 {
+      max-width: 100%;
+      font-size: clamp(2.4rem, 3.8vw, 4.35rem);
+      line-height: .94;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: #111;
+    }
+
+    h1 span { display: block; }
+
+    h2 {
+      font-size: clamp(2rem, 3.2vw, 3.4rem);
+      line-height: .95;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+      color: #111;
+      margin-bottom: 18px;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: #181818;
+    }
+
+    p {
+      color: #4a4a4a;
+      margin-bottom: 18px;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.15vw, 1.14rem);
+      color: #3e3e3e;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 900;
+      transition: .2s ease;
+      text-align: center;
+    }
+
+    .btn.dark {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-mini {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      max-width: 760px;
+      margin: 30px 0 0;
+    }
+
+    .mini-item {
+      border-left: 2px solid rgba(47,47,47,.24);
+      padding-left: 12px;
+      color: #4b4b4b;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .mini-item strong {
+      display: block;
+      color: #151515;
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 360px;
+      justify-self: end;
+      background: rgba(255,255,255,.94);
+      border: 1px solid rgba(20,20,20,.08);
+      padding: clamp(18px, 2vw, 24px);
+      border-radius: 30px;
+      box-shadow: 0 26px 70px rgba(0,0,0,.10);
+      backdrop-filter: blur(14px);
+    }
+
+    .project-number {
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      line-height: .9;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      color: var(--dark);
+      margin-bottom: 14px;
+    }
+
+    .chips,
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips { margin: 0 0 18px; }
+
+    .chip,
+    .tag {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: #353535;
+      border: 1px solid rgba(20,20,20,.05);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+      line-height: 1;
+      color: var(--dark);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      font-size: .72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .section {
+      padding: 70px 0;
+      border-top: 1px solid var(--line-strong);
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: .55fr 1fr;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 30px;
+    }
+
+    .section-head p {
+      color: #3f3f3f;
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 96px;
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .toc strong {
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-size: .8rem;
+      color: var(--dark);
+    }
+
+    .toc a {
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .toc a:hover,
+    .toc a.active {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .project-content {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel,
+    .card {
+      background: rgba(255,255,255,.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      transition: .25s ease;
+    }
+
+    .panel:hover,
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.large {
+      padding: clamp(24px, 4vw, 38px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+      color: #4a4a4a;
+    }
+
+    li + li { margin-top: 8px; }
+
+    .step-list {
+      list-style: none;
+      padding-left: 0;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+
+    .step-list li {
+      position: relative;
+      padding: 18px 18px 18px 64px;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(20,20,20,.06);
+      font-weight: 700;
+    }
+
+    .step-list li::before {
+      counter-increment: step;
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .dark-panel {
+      background: linear-gradient(180deg, #3b3b3b 0%, #303030 100%);
+      color: #fff;
+    }
+
+    .dark-panel h2,
+    .dark-panel h3,
+    .dark-panel p,
+    .dark-panel li {
+      color: #fff;
+    }
+
+    .dark-panel .eyebrow {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .dark-panel .chip,
+    .dark-panel .tag {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border-color: rgba(255,255,255,.12);
+    }
+
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .metric-card span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 10px;
+    }
+
+    .metric-card strong {
+      display: block;
+      color: var(--text);
+      font-size: clamp(1.4rem, 2.2vw, 2rem);
+      line-height: 1;
+      letter-spacing: -.04em;
+      margin-bottom: 10px;
+    }
+
+    .metric-card small {
+      display: block;
+      color: #4a4a4a;
+      font-weight: 700;
+    }
+
+    .metric-card.best {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .metric-card.best span,
+    .metric-card.best strong,
+    .metric-card.best small {
+      color: #fff;
+    }
+
+    .viz-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 22px 0 18px;
+    }
+    
+    .viz-btn {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    
+    .viz-btn:hover,
+    .viz-btn.active {
+      background: var(--dark);
+      color: #fff;
+    }
+    
+    .viz-area {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      overflow-x: auto;
+    }
+    
+    .viz-area svg {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+    }
+    
+    .viz-title {
+      font-size: 18px;
+      font-weight: 900;
+      fill: #151515;
+    }
+    
+    .viz-text {
+      font-size: 15px;
+      fill: #686868;
+    }
+    
+    .viz-card {
+      fill: #f1f1ee;
+      stroke: rgba(20,20,20,.12);
+    }
+    
+    .viz-dark {
+      fill: #2f2f2f;
+    }
+    
+    .viz-mid {
+      fill: #8f8f88;
+    }
+    
+    .viz-light {
+      fill: #d8d8d2;
+    }
+    
+    .viz-line {
+      stroke: #2f2f2f;
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+    
+    .viz-dashed {
+      stroke: #8f8f88;
+      stroke-width: 3;
+      stroke-dasharray: 7 7;
+    }
+    
+    .limit-view {
+      padding: 18px;
+    }
+    
+    .limit-head {
+      margin-bottom: 28px;
+    }
+    
+    .limit-head h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+    
+    .limit-head p {
+      margin: 0;
+    }
+    
+    .limit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+    
+    .limit-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+    }
+    
+    .limit-card strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+    }
+    
+    .limit-card p {
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    
+    .limit-card span {
+      display: block;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    
+    .limit-card small {
+      display: block;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    
+    .limit-conclusion {
+      margin: 28px 0 0;
+      max-width: 780px;
+    }
+    
+    @media (max-width: 900px) {
+      .limit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .lines-view {
+      padding: 26px;
+    }
+    
+    .lines-head {
+      margin-bottom: 34px;
+    }
+    
+    .lines-head h3 {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+    
+    .lines-head p {
+      margin: 0;
+    }
+    
+    .lines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px;
+    }
+    
+    .shape-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    
+    .shape-card h4 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+    
+    .shape-card p {
+      margin: 0;
+    }
+    
+    .shape-card small {
+      color: var(--muted);
+      font-size: .95rem;
+    }
+    
+    .shape-lines {
+      height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 34px;
+    }
+    
+    .line {
+      display: block;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+    }
+    
+    .line.strong {
+      background: var(--dark);
+    }
+    
+    .line.short {
+      width: 72%;
+      margin-inline: auto;
+    }
+    
+    .line.dashed {
+      height: 0;
+      border-top: 4px dashed #8f8f88;
+      background: transparent;
+    }
+    
+    .circle-demo {
+      position: relative;
+      align-items: center;
+    }
+    
+    .arc {
+      width: 120px;
+      height: 60px;
+      border: 7px solid #8f8f88;
+      border-bottom: 0;
+      border-radius: 120px 120px 0 0;
+      display: block;
+      margin: 0 auto -10px;
+    }
+    
+    .lines-conclusion {
+      margin: 34px 0 0;
+      max-width: 900px;
+    }
+    
+    @media (max-width: 900px) {
+      .lines-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .footer {
+      width: 100%;
+      margin-top: 70px;
+      padding: 32px 60px;
+      background: #2c2c2c;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer strong {
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .footer p {
+      color: rgba(255,255,255,.72);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .footer-contact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .footer a {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1250px) {
+      .project-hero {
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 32px;
+      }
+
+      .hero-card {
+        max-width: 330px;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 4vw, 4rem);
+      }
+
+      .hero-mini {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 850px) and (min-width: 901px) {
+      .project-hero {
+        padding: 24px 0 32px;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 30px;
+      }
+
+      .crumb {
+        margin-bottom: 12px;
+        padding: 7px 12px;
+      }
+
+      .hero-kicker {
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(2.3rem, 3.8vw, 3.7rem);
+        margin-bottom: 14px;
+      }
+
+      .lead {
+        font-size: .9rem;
+        line-height: 1.42;
+        margin-bottom: 14px;
+      }
+
+      .btn {
+        padding: 9px 14px;
+        font-size: .84rem;
+      }
+
+      .hero-mini {
+        margin-top: 14px;
+        gap: 8px;
+      }
+
+      .mini-item {
+        font-size: .72rem;
+        line-height: 1.22;
+      }
+
+      .hero-card {
+        max-width: 320px;
+        padding: 14px;
+      }
+
+      .project-number {
+        font-size: 4.2rem;
+        margin-bottom: 10px;
+      }
+
+      .hero-card p {
+        font-size: .88rem;
+        line-height: 1.42;
+        margin-bottom: 12px;
+      }
+
+      .chip {
+        padding: 5px 9px;
+        font-size: .68rem;
+      }
+
+      .stats {
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .stat {
+        padding: 8px 5px;
+      }
+
+      .stat strong {
+        font-size: 1.05rem;
+      }
+
+      .stat span {
+        font-size: .55rem;
+      }
+
+      .section {
+        padding: 52px 0;
+      }
+    }
+
+    @media (max-width: 900px) {
+      main {
+        width: min(760px, calc(100% - 32px));
+      }
+
+      .project-hero,
+      .section-head,
+      .project-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .project-hero {
+        min-height: auto;
+      }
+
+      .project-hero::before {
+        inset: auto -12vw 0 auto;
+        width: 90vw;
+        height: 34%;
+        border-radius: 42px 0 0 42px;
+        opacity: .7;
+      }
+
+      .hero-card {
+        max-width: 100%;
+        justify-self: stretch;
+      }
+
+      .toc { position: static; }
+
+      .hero-mini {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid,
+      .grid-2,
+      .metric-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-header {
+        width: calc(100% - 24px);
+        border-radius: 24px;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn { display: block; }
+
+      .nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding-top: 12px;
+      }
+
+      .nav.open { display: flex; }
+
+      .nav a {
+        text-align: center;
+        background: rgba(20,20,20,.05);
+        padding: 12px;
+      }
+
+      main { width: calc(100% - 24px); }
+
+      .project-hero {
+        padding: 38px 0 48px;
+        gap: 24px;
+      }
+
+      .project-hero::before { display: none; }
+
+      h1 {
+        font-size: clamp(2.05rem, 10vw, 3.8rem);
+        letter-spacing: -.045em;
+      }
+
+      h2 { font-size: clamp(2rem, 10vw, 3rem); }
+
+      .hero-line { display: none; }
+
+      .eyebrow {
+        border-radius: 16px;
+        white-space: normal;
+      }
+
+      .hero-mini,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .section { padding: 54px 0; }
+
+      .section-head { gap: 18px; }
+
+      .panel,
+      .card,
+      .hero-card {
+        border-radius: 22px;
+        padding: 22px;
+      }
+
+      .footer {
+        padding: 28px 24px;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .footer-contact { align-items: center; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="site-header">
+    <a class="brand" href="../index.html">
+      <span>EH</span>
+      <strong>Elouann HENRY</strong>
+    </a>
+
+    <button class="menu-btn" aria-label="Menu">☰</button>
+
+    <nav class="nav">
+      <a href="../index.html#projets">Projets</a>
+      <a href="../index.html#competences">Compétences</a>
+      <a href="../index.html#profil">Profil</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="hero-content">
+        <a class="crumb" href="../index.html#projets">← Tous les projets</a>
+
+        <div class="hero-kicker">
+          <div class="eyebrow">Traiter · Classification d’images</div>
+          <div class="hero-line"></div>
+        </div>
+
+        <h1>
+          <span>Reconnaissance</span>
+          <span>d’images</span>
+          <span>géométriques</span>
+        </h1>
+
+        <p class="lead">
+          Projet de classification supervisée visant à reconnaître automatiquement
+          des cercles, triangles et carrés à partir d’images transformées en matrices de pixels.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn dark" href="#methodologie">Voir la démarche</a>
+          <a class="btn" href="#resultats">Voir les résultats</a>
+        </div>
+
+        <div class="hero-mini">
+          <div class="mini-item">
+            <strong>Images</strong>
+            600 images étudiées.
+          </div>
+
+          <div class="mini-item">
+            <strong>Classes</strong>
+            Cercle, carré, triangle.
+          </div>
+
+          <div class="mini-item">
+            <strong>Format</strong>
+            56 × 56 pixels.
+          </div>
+
+          <div class="mini-item">
+            <strong>Objectif</strong>
+            Classifier automatiquement.
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="eyebrow">Fiche projet</div>
+        <div class="project-number">09</div>
+
+        <p>
+          Un projet mêlant prétraitement d’images, extraction d’information,
+          comparaison de modèles et interprétation des pixels discriminants.
+        </p>
+
+        <div class="chips">
+          <span class="chip">R</span>
+          <span class="chip">Images</span>
+          <span class="chip">LASSO</span>
+          <span class="chip">Ridge</span>
+          <span class="chip">ElasticNet</span>
+          <span class="chip">Random Forest</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>600</strong>
+            <span>images</span>
+          </div>
+
+          <div class="stat">
+            <strong>3136</strong>
+            <span>pixels</span>
+          </div>
+
+          <div class="stat">
+            <strong>50</strong>
+            <span>répétitions</span>
+          </div>
+
+          <div class="stat">
+            <strong>99%</strong>
+            <span>accuracy</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Lecture du projet</h2>
+        <p>
+          Cette fiche présente une démarche complète de classification d’images :
+          préparation des pixels, construction de méthodes simples, comparaison de modèles
+          et analyse des limites.
+        </p>
+      </div>
+
+      <div class="project-layout">
+        <aside class="toc">
+          <strong>Dans cette page</strong>
+          <a href="#resume">Résumé</a>
+          <a href="#objectif">Objectif</a>
+          <a href="#methodologie">Démarche</a>
+          <a href="#methodes">Méthodes</a>
+          <a href="#resultats">Résultats</a>
+          <a href="#visualisation">Visualisations</a>
+          <a href="#limites">Limites</a>
+          <a href="#outils">Outils</a>
+          <a href="#bilan">Bilan</a>
+        </aside>
+
+        <div class="project-content">
+          <article id="resume" class="panel large">
+            <div class="eyebrow">Vue d’ensemble</div>
+            <h2>Transformer une image en données</h2>
+
+            <p>
+              Le projet repose sur un jeu d’images contenant trois formes géométriques :
+              cercles, carrés et triangles. Chaque image est transformée en information numérique
+              afin de pouvoir être utilisée par des méthodes statistiques.
+            </p>
+
+            <p>
+              L’enjeu principal était de comparer une méthode simple, basée sur la géométrie
+              des formes, avec des modèles plus avancés capables d’apprendre directement
+              à partir des pixels.
+            </p>
+          </article>
+
+          <article id="objectif" class="panel large">
+            <div class="eyebrow">Objectif du projet</div>
+            <h2>Reconnaître automatiquement une forme</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Préparer les images</h3>
+                <p>
+                  Les images RGB sont converties en noir et blanc pour se concentrer uniquement
+                  sur la forme et non sur la couleur.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Comparer les modèles</h3>
+                <p>
+                  Plusieurs méthodes sont testées afin de mesurer leur précision,
+                  leur rapidité et leur robustesse.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Interpréter</h3>
+                <p>
+                  L’analyse permet aussi de comprendre quels pixels ou contours aident réellement
+                  à différencier les formes.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <article id="methodologie" class="panel large">
+            <div class="eyebrow">Méthodologie</div>
+            <h2>Une démarche de traitement d’image</h2>
+
+            <ol class="step-list">
+              <li>Importer les images et observer leur structure initiale en RGB.</li>
+              <li>Convertir les images en noir et blanc pour supprimer l’information de couleur.</li>
+              <li>Réduire la représentation de 9408 variables RGB à 3136 pixels binaires.</li>
+              <li>Séparer les données en apprentissage et test : 450 images pour entraîner, 150 pour évaluer.</li>
+              <li>Répéter les découpages 50 fois afin d’obtenir des performances moyennes fiables.</li>
+              <li>Comparer une règle géométrique simple avec LASSO, Ridge, ElasticNet et Random Forest.</li>
+            </ol>
+          </article>
+
+          <article id="methodes" class="panel large">
+            <div class="eyebrow">Méthodes étudiées</div>
+            <h2>Simple ou statistique ?</h2>
+
+            <div class="grid">
+              <article class="card dark-panel">
+                <h3>Règle géométrique</h3>
+                <p>
+                  La méthode simple s’appuie sur le nombre de longues lignes horizontales
+                  détectées dans le contour de la forme.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>LASSO / Ridge</h3>
+                <p>
+                  Ces modèles de régularisation sont adaptés au grand nombre de variables
+                  généré par les pixels.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Random Forest</h3>
+                <p>
+                  Cette méthode d’ensemble est plus robuste et peut mieux gérer des variations
+                  dans les images.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="resultats">
+            <article class="panel dark-panel">
+              <div class="eyebrow">Résultat principal</div>
+              <h2>Des modèles très précis</h2>
+              <p>
+                Toutes les méthodes obtiennent une accuracy supérieure à 99%.
+                Le Random Forest est le plus performant, mais la méthode simple reste très compétitive
+                grâce à sa rapidité.
+              </p>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Comparaison</div>
+              <h2>Synthèse</h2>
+
+              <div class="metric-cards">
+                <div class="metric-card best">
+                  <span>Méthode simple</span>
+                  <strong>99,87%</strong>
+                  <small>Très bon compromis précision / rapidité</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>LASSO</span>
+                  <strong>99,24%</strong>
+                  <small>Met en évidence les pixels utiles</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>ElasticNet</span>
+                  <strong>99,61%</strong>
+                  <small>Meilleure régularisation intermédiaire</small>
+                </div>
+
+                <div class="metric-card">
+                  <span>Random Forest</span>
+                  <strong>99,99%</strong>
+                  <small>Meilleure précision mais plus lent</small>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel large">
+            <div class="eyebrow">Résultats détaillés</div>
+            <h2>Ce que l’analyse montre</h2>
+
+            <div class="grid">
+              <article class="card">
+                <h3>Pixels discriminants</h3>
+                <p>
+                  Les pixels les plus utiles se situent principalement sur les contours,
+                  car ce sont eux qui différencient les formes.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Rapidité</h3>
+                <p>
+                  La méthode géométrique est beaucoup plus rapide que Random Forest
+                  tout en restant presque aussi précise.
+                </p>
+              </article>
+
+              <article class="card dark-panel">
+                <h3>Robustesse</h3>
+                <p>
+                  Les modèles statistiques gèrent mieux les cas où les formes sont inclinées,
+                  déplacées ou moins propres.
+                </p>
+              </article>
+            </div>
+          </article>
+          
+          <article id="visualisation" class="panel large">
+            <div class="eyebrow">Visualisations</div>
+            <h2>Comprendre les méthodes</h2>
+          
+            <p>
+              Ces visualisations aident à comprendre pourquoi certaines méthodes fonctionnent,
+              comment elles se comparent et dans quels cas elles deviennent moins fiables.
+            </p>
+          
+            <div class="viz-tabs">
+              <button class="viz-btn active" data-viz="lines">Lignes par forme</button>
+              <button class="viz-btn" data-viz="scores">Scores</button>
+              <button class="viz-btn" data-viz="tradeoff">Précision / temps</button>
+              <button class="viz-btn" data-viz="limits">Limites</button>
+            </div>
+          
+            <div id="vizArea" class="viz-area"></div>
+          </article>
+
+          <article id="limites" class="panel large">
+            <div class="eyebrow">Limites</div>
+            <h2>Un modèle dépendant des images</h2>
+
+            <div class="grid-2">
+              <article class="card">
+                <h3>Rotation</h3>
+                <p>
+                  La règle simple dépend fortement de la présence de lignes horizontales.
+                  Si une forme est inclinée, elle peut donc être mal classée.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Position</h3>
+                <p>
+                  Si la forme est trop proche du bord de l’image, certains contours peuvent être perdus
+                  et perturber la classification.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Images externes</h3>
+                <p>
+                  Sur des images propres et bien orientées, les résultats restent bons.
+                  Sur des formes plus déformées, Random Forest devient plus fiable.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3>Piste d’amélioration</h3>
+                <p>
+                  Une approche basée sur le centre de gravité et la distance aux contours
+                  pourrait rendre la méthode simple plus robuste aux rotations.
+                </p>
+              </article>
+            </div>
+          </article>
+
+          <div class="grid-2" id="outils">
+            <article class="panel">
+              <div class="eyebrow">Outils mobilisés</div>
+              <h2>Techniques</h2>
+
+              <div class="tag-list">
+                <span class="tag">R</span>
+                <span class="tag">imager</span>
+                <span class="tag">glmnet</span>
+                <span class="tag">LASSO</span>
+                <span class="tag">Ridge</span>
+                <span class="tag">ElasticNet</span>
+                <span class="tag">Random Forest</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="eyebrow">Compétences</div>
+              <h2>Savoir-faire</h2>
+
+              <div class="tag-list">
+                <span class="tag">Prétraitement d’images</span>
+                <span class="tag">Binarisation</span>
+                <span class="tag">Classification</span>
+                <span class="tag">Comparaison de modèles</span>
+                <span class="tag">Interprétation</span>
+              </div>
+            </article>
+          </div>
+
+          <article id="bilan" class="panel large dark-panel">
+            <div class="eyebrow">Bilan</div>
+            <h2>Apports du projet</h2>
+
+            <p>
+              Ce projet montre qu’une méthode simple peut être très efficace lorsque les données
+              sont propres et bien structurées.
+            </p>
+
+            <p>
+              Il met aussi en évidence l’intérêt des modèles statistiques plus robustes lorsque
+              les images deviennent moins régulières. Le choix du modèle dépend donc du compromis
+              entre rapidité, précision et capacité à généraliser.
+            </p>
+          </article>
+
+          <article class="panel large">
+            <div class="eyebrow">Navigation</div>
+            <h2>Continuer la lecture</h2>
+
+            <div class="grid-2">
+              <a class="btn" href="../index.html#projets">← Tous les projets</a>
+              <a class="btn dark" href="donnees-ecologiques-inrae.html">Projet INRAE →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div>
+      <strong>Elouann HENRY</strong>
+      <p>Étudiant en BUT Science des Données · Avignon</p>
+    </div>
+
+    <div class="footer-contact">
+      <a href="mailto:henryelouann@gmail.com">henryelouann@gmail.com</a>
+      <a href="#top">Retour en haut ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector(".menu-btn");
+    const nav = document.querySelector(".nav");
+
+    menuButton?.addEventListener("click", () => {
+      nav.classList.toggle("open");
+    });
+
+    const sections = document.querySelectorAll("article[id], div[id]");
+    const tocLinks = document.querySelectorAll(".toc a");
+
+    function updateActiveToc() {
+      let current = "";
+
+      sections.forEach(section => {
+        const top = section.offsetTop - 130;
+        if (window.scrollY >= top) {
+          current = section.getAttribute("id");
+        }
+      });
+
+      tocLinks.forEach(link => {
+        link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+      });
+    }
+
+    window.addEventListener("scroll", updateActiveToc);
+    updateActiveToc();
+    
+    const vizButtons = document.querySelectorAll(".viz-btn");
+    const vizArea = document.querySelector("#vizArea");
+    
+    let modelData = [];
+    
+    function normalizeModelData(json) {
+      const source = json.models || json.methodes || json.results || json;
+    
+      return source.map(row => ({
+        name: row.name || row.methode || row.method,
+        accuracy: Number(row.accuracy || row.accuracy_moyenne || row.precision),
+        time: Number(row.time || row.temps || row.temps_execution || 0),
+        robustness: Number(row.robustness || row.robustesse || 0),
+        interpretability: Number(row.interpretability || row.interpretabilite || 0)
+      }));
+    }
+    
+    function setVizActive(type) {
+      vizButtons.forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.viz === type);
+      });
+    }
+    
+    function renderLines() {
+      setVizActive("lines");
+    
+      vizArea.innerHTML = `
+        <div class="lines-view">
+          <div class="lines-head">
+            <h3>Principe des lignes importantes selon la forme</h3>
+            <p>
+              La méthode simple ne regarde pas toute l’image : elle cherche surtout
+              les longues lignes horizontales.
+            </p>
+          </div>
+    
+          <div class="lines-grid">
+            <article class="shape-card">
+              <h4>Triangle</h4>
+              <p>Une longue ligne basse.</p>
+    
+              <div class="shape-lines">
+                <span class="line dashed"></span>
+                <span class="line strong short"></span>
+              </div>
+    
+              <small>Signature : 1 ligne forte</small>
+            </article>
+    
+            <article class="shape-card">
+              <h4>Carré</h4>
+              <p>Deux lignes horizontales nettes.</p>
+    
+              <div class="shape-lines">
+                <span class="line strong"></span>
+                <span class="line strong"></span>
+              </div>
+    
+              <small>Signature : 2 lignes fortes</small>
+            </article>
+    
+            <article class="shape-card">
+              <h4>Cercle</h4>
+              <p>Pas de ligne droite stable.</p>
+    
+              <div class="shape-lines circle-demo">
+                <span class="arc"></span>
+                <span class="line dashed short"></span>
+              </div>
+    
+              <small>Signature : ligne moins fiable</small>
+            </article>
+          </div>
+    
+          <p class="lines-conclusion">
+            Cette lecture explique pourquoi la méthode simple fonctionne très bien
+            sur des formes propres, mais devient fragile si la forme tourne ou se déforme.
+          </p>
+        </div>
+      `;
+    }
+    
+    function renderScores() {
+      setVizActive("scores");
+    
+      const rows = modelData.map((m, i) => {
+        const y = 125 + i * 62;
+        const width = Math.max(24, (m.accuracy - 98.8) * 260);
+    
+        return `
+          <g>
+            <text class="viz-title" x="55" y="${y}">${m.name}</text>
+            <rect class="viz-light" x="260" y="${y - 22}" width="320" height="24" rx="12"></rect>
+            <rect class="viz-dark" x="260" y="${y - 22}" width="${width}" height="24" rx="12"></rect>
+            <text class="viz-text" x="600" y="${y - 5}">${m.accuracy}%</text>
+          </g>
+        `;
+      }).join("");
+    
+      vizArea.innerHTML = `
+        <svg viewBox="0 0 860 500">
+          <text class="viz-title" x="45" y="45">Accuracy moyenne des modèles</text>
+          <text class="viz-text" x="45" y="72">
+            Les différences sont faibles : toutes les méthodes dépassent 99%.
+          </text>
+    
+          ${rows}
+    
+          <text class="viz-text" x="45" y="455">
+            Lecture : Random Forest est le plus précis, mais la méthode simple reste presque au même niveau.
+          </text>
+        </svg>
+      `;
+    }
+    
+    function renderTradeoff() {
+      setVizActive("tradeoff");
+    
+      const maxTime = Math.max(...modelData.map(m => m.time || 1), 1);
+      const minAcc = Math.min(...modelData.map(m => m.accuracy)) - 0.1;
+    
+      const points = modelData.map(m => {
+        const x = 110 + ((m.time || 1) / maxTime) * 570;
+        const y = 350 - ((m.accuracy - minAcc) / (100 - minAcc)) * 240;
+    
+        const offset = {
+          "LASSO": -12,
+          "Ridge": 12
+        }[m.name] || 0;
+    
+        return `
+          <g>
+            <circle class="viz-dark" cx="${x}" cy="${y + offset}" r="12"></circle>
+            <text class="viz-title" x="${x + 18}" y="${y + offset + 4}">${m.name}</text>
+            <text class="viz-text" x="${x + 18}" y="${y + offset + 24}">${m.accuracy}% · ${m.time || "—"}s</text>
+          </g>
+        `;
+      }).join("");
+    
+      vizArea.innerHTML = `
+        <svg viewBox="0 0 860 500">
+          <text class="viz-title" x="45" y="45">Compromis précision / temps</text>
+          <text class="viz-text" x="45" y="72">
+            Le meilleur compromis est en haut à gauche : précis et rapide.
+          </text>
+    
+          <line class="viz-dashed" x1="90" y1="370" x2="720" y2="370"></line>
+          <line class="viz-dashed" x1="90" y1="95" x2="90" y2="370"></line>
+    
+          <text class="viz-text" x="345" y="425">Temps de calcul</text>
+          <text class="viz-text" x="25" y="240" transform="rotate(-90 25 240)">Précision</text>
+    
+          ${points}
+    
+          <text class="viz-text" x="45" y="465">
+            Lecture : Random Forest gagne légèrement en précision, mais la méthode simple est beaucoup plus rapide.
+          </text>
+        </svg>
+      `;
+    }
+    
+    function renderLimits() {
+      setVizActive("limits");
+    
+      vizArea.innerHTML = `
+        <div class="limit-view">
+          <div class="limit-head">
+            <h3>Quand les méthodes deviennent moins fiables</h3>
+            <p>Cette vue résume les situations qui peuvent perturber la classification.</p>
+          </div>
+    
+          <div class="limit-grid">
+            <article class="limit-card">
+              <strong>Rotation</strong>
+              <p>
+                Les lignes horizontales disparaissent ou changent lorsque la forme est inclinée.
+              </p>
+              <span>Méthode simple moins fiable</span>
+              <small>Random Forest reste plus robuste.</small>
+            </article>
+    
+            <article class="limit-card">
+              <strong>Position</strong>
+              <p>
+                Une forme collée au bord peut perdre une partie de son contour.
+              </p>
+              <span>Contours incomplets</span>
+              <small>La classification devient moins sûre.</small>
+            </article>
+    
+            <article class="limit-card">
+              <strong>Déformation</strong>
+              <p>
+                Les formes externes sont souvent moins régulières que les images d’apprentissage.
+              </p>
+              <span>Modèles statistiques plus adaptés</span>
+              <small>Meilleure généralisation.</small>
+            </article>
+          </div>
+    
+          <p class="limit-conclusion">
+            Conclusion : la règle simple est excellente sur des images contrôlées,
+            mais les modèles statistiques sont préférables pour des images plus variées.
+          </p>
+        </div>
+      `;
+    }
+    
+    function renderViz(type) {
+      if (type === "lines") renderLines();
+      if (type === "scores") renderScores();
+      if (type === "tradeoff") renderTradeoff();
+      if (type === "limits") renderLimits();
+    }
+    
+    vizButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        renderViz(button.dataset.viz);
+      });
+    });
+    
+    fetch("data/reconnaissance_images.json")
+      .then(response => {
+        if (!response.ok) throw new Error("JSON introuvable");
+        return response.json();
+      })
+      .then(json => {
+        modelData = normalizeModelData(json);
+        renderLines();
+      })
+      .catch(() => {
+        modelData = [
+          { name: "Méthode simple", accuracy: 99.87, time: 13.5 },
+          { name: "LASSO", accuracy: 99.24, time: 45 },
+          { name: "Ridge", accuracy: 99.24, time: 45 },
+          { name: "ElasticNet", accuracy: 99.61, time: 50 },
+          { name: "Random Forest", accuracy: 99.99, time: 140 }
+        ];
+    
+        renderLines();
+      });
+  </script>
+</body>
+</html>
